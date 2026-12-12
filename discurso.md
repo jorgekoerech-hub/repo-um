@@ -69,4 +69,8 @@ Compare com “Lia pensou: ‘Onde meteram a minha ponte?’”. A atribuição 
 
 ## Aplicação na oficina
 
-Cole um trecho em **Discurso** e use **Ler as vozes**. Confira qual passagem sustenta cada observação. Escreva uma versão sua e examine novamente a distribuição das vozes. Em **Transpor uma cena**, altere os nomes, o ato de fala, o momento do relato ou o lugar do narrador. Compare o que acontece com a pergunta, a conjugação e as referências. Os moldes tornam verificáveis essas escolhas em cenas controladas. A reescrita de texto livre continua nas mãos de quem escreve.
+Cole um trecho em **Discurso** e use **Ler as vozes** para examinar as pistas de quem fala. Para comparar versões, escreva uma fala em discurso direto no campo **Trecho de trabalho**. Em um diálogo, use uma linha por fala.
+
+Abra **Transpor uma cena**. A opção **Meu trecho de trabalho** mostra a fala que entrará na comparação. Se houver várias, selecione uma delas. Confira a intenção, os nomes e o momento do relato. Clique em **Comparar as três vozes** para ler as versões direta, indireta e indireta livre.
+
+A oficina aplica regras locais a formas verbais e pronomes frequentes. Confira especialmente os períodos com mais de um verbo e as referências de posse. Para estudar os sete modelos prontos, escolha um deles em **Exemplos da oficina**. Ao editar o trecho de trabalho, a comparação volta ao seu texto.

@@ -42,12 +42,30 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500}.intro{pad
 <details id="laboratorio-discurso" class="box laboratorio" hidden>
 <summary>Transpor uma cena</summary>
 <form id="cena-discurso">
-<p class="hint">Um narrador de fora acompanha duas personagens. Mude uma condição por vez e compare as três formas de contar.</p>
-<div class="pares">
-<div><label class="field" for="voz-fonte">Quem fala</label><input id="voz-fonte" value="Lia" required></div>
-<div><label class="field" for="voz-ouvinte">Com quem</label><input id="voz-ouvinte" value="Rui" required></div>
+<label class="field" for="molde-voz">Fala de partida</label>
+<select id="molde-voz">
+ <option value="trecho">Meu trecho de trabalho</option>
+ <optgroup id="exemplos-voz" label="Exemplos da oficina"></optgroup>
+</select>
+<div id="personalizar-voz">
+ <p class="hint fine">Escreva a fala em discurso direto no campo acima. Use uma linha por fala.</p>
+ <div id="escolher-turno" hidden>
+  <label class="field" for="turno-voz">Qual fala você quer transpor?</label>
+  <select id="turno-voz"></select>
+ </div>
+ <blockquote id="fala-atual" class="citacao out"></blockquote>
+ <label class="field" for="ato-voz">Intenção da fala</label>
+ <select id="ato-voz">
+  <option value="dizer">Declaração</option>
+  <option value="perguntar">Pergunta</option>
+  <option value="pedir">Pedido</option>
+  <option value="ordenar">Ordem</option>
+ </select>
 </div>
-<label class="field" for="molde-voz">Fala de partida</label><select id="molde-voz"></select>
+<div class="pares">
+<div><label class="field" for="voz-fonte">Quem fala</label><input id="voz-fonte" placeholder="Nome opcional"></div>
+<div><label class="field" for="voz-ouvinte">Com quem</label><input id="voz-ouvinte" placeholder="Nome opcional"></div>
+</div>
 <div class="pares"><div><label class="field" for="quando-voz">Quando se conta</label><select id="quando-voz"><option value="depois">Dois dias depois</option><option value="agora">No momento da fala</option></select></div>
 <div><label class="field" for="onde-voz">De onde se conta</label><select id="onde-voz"><option value="longe">De outro lugar</option><option value="perto">Do mesmo lugar</option></select></div></div>
 <label class="field" for="posicao-voz">Atribuição no direto</label><select id="posicao-voz"><option value="antes">Antes da fala</option><option value="depois">Depois da fala</option><option value="meio">Intercalada após um vocativo</option><option value="omitir">Omitida neste turno</option></select>
@@ -262,45 +280,248 @@ const moldesDiscurso={
   nota:'O mesmo imperativo admite outra força. “Ordenou” atribui autoridade à fala. A versão livre põe urgência na voz da personagem.'
  }
 };
+const verbosDeRelato={
+ dizer:['diz','disse'],perguntar:['pergunta','perguntou'],
+ pedir:['pede','pediu'],ordenar:['ordena','ordenou']
+};
+
+// Atribuições simples antes ou depois da fala. A pessoa pode corrigir os nomes no formulário.
+const nomeNaCena=String.raw`[\p{L}.'’-]+(?:[ \t]+[\p{L}.'’-]+){0,3}?`;
+const destinatario=String.raw`(?:\s+(?:a|à|ao|para)\s+(${nomeNaCena}))?`;
+const antesDaFala=new RegExp(`^(?:(${nomeNaCena})\\s+)?${formaElocucao}${destinatario}\\s*(?::|(?=[—–“«"]))\\s*`,'iu');
+const depoisDaFala=new RegExp(`(?:\\s+[—–]|,)\\s*${formaElocucao}\\s+(${nomeNaCena})${destinatario}[.]?$`,'iu');
+
+function separarFala(texto){
+ let fala=texto.trim(),fonte='',ouvinte='',verbo='';
+ const antes=antesDaFala.exec(fala);
+ if(antes){
+  [,fonte='',verbo,ouvinte='']=antes;
+  fala=fala.slice(antes[0].length);
+ }else{
+  const depois=depoisDaFala.exec(fala);
+  if(depois){
+   [,verbo,fonte,ouvinte='']=depois;
+   fala=fala.slice(0,depois.index);
+  }
+ }
+ fala=fala.replace(/^[—–]\s*/u,'').trim();
+ const pares={'“':'”','«':'»','"':'"','‘':'’'};
+ if(pares[fala[0]] && fala.endsWith(pares[fala[0]]))fala=fala.slice(1,-1).trim();
+ const acao=atosPorForma.get(verbo.toLowerCase());
+ let ato='dizer';
+ if(acao==='pedir'||acao==='ordenar')ato=acao;
+ else if(acao==='perguntar'||/\?/u.test(fala))ato='perguntar';
+ return {fala,ato,fonte:fonte.replace(/\.$/u,''),ouvinte:ouvinte.replace(/\.$/u,'')};
+}
+
+function falasDoTrecho(texto){
+ // Preserve uma introdução terminada por dois-pontos junto à fala da linha seguinte.
+ const linhas=texto.trim().replace(/:\s*\n\s*(?=[—–“«"])/gu,': ').split(/\r?\n/u);
+ return linhas.filter(l=>l.trim()).map(separarFala).filter(t=>words(t.fala).length);
+}
+
+// A mesma pessoa pode relatar a frase mais tarde ou no momento da fala.
+const indicativo=[
+ ['sou','é','era'],['estou','está','estava'],['tenho','tem','tinha'],
+ ['vou','vai','ia'],['quero','quer','queria'],['posso','pode','podia'],
+ ['sei','sabe','sabia'],['venho','vem','vinha'],['vejo','vê','via'],
+ ['faço','faz','fazia'],['digo','diz','dizia'],['preciso','precisa','precisava'],
+ ['espero','espera','esperava'],['gosto','gosta','gostava'],['acho','acha','achava'],
+ ['sinto','sente','sentia'],['fico','fica','ficava'],['moro','mora','morava'],
+ ['chego','chega','chegava'],['volto','volta','voltava'],['saio','sai','saía'],
+ ['trabalho','trabalha','trabalhava'],['viajo','viaja','viajava'],['devo','deve','devia'],
+ ['amo','ama','amava'],['escrevo','escreve','escrevia'],['leio','lê','lia'],
+ ['somos','são','eram'],['estamos','estão','estavam'],['vamos','vão','iam'],
+ ['temos','têm','tinham'],['queremos','querem','queriam'],['sabemos','sabem','sabiam'],
+ ['cheguei','chegou','tinha chegado'],['voltei','voltou','tinha voltado'],
+ ['guardei','guardou','tinha guardado'],['perdi','perdeu','tinha perdido'],
+ ['comprei','comprou','tinha comprado'],['fiz','fez','tinha feito'],
+ ['vi','viu','tinha visto'],['terminei','terminou','tinha terminado']
+];
+const imperativos={
+ faça:'fizesse',venha:'viesse',vá:'fosse',dê:'desse',diga:'dissesse',traga:'trouxesse',
+ fique:'ficasse',entregue:'entregasse',chegue:'chegasse',guarde:'guardasse',abra:'abrisse',
+ feche:'fechasse',espere:'esperasse',deixe:'deixasse',mande:'mandasse',volte:'voltasse',
+ ajude:'ajudasse',envie:'enviasse',saia:'saísse',leve:'levasse',tenha:'tivesse'
+};
+
+function transporVerbo(palavra,agora,diretiva){
+ if(diretiva){
+  if(Object.hasOwn(imperativos,palavra))return agora?palavra:imperativos[palavra];
+  return;
+ }
+ const formas=indicativo.find(([eu,terceira])=>palavra===eu||palavra===terceira);
+ if(formas)return formas[agora?1:2];
+ // Futuro simples. Evite confundir “comprei” e “encontrei” com formas de futuro.
+ if(/(?:[aei]r|far|dir|trar)(?:ei|á)$/u.test(palavra))return palavra.replace(/ei$|á$/u,agora?'á':'ia');
+}
+
+const pronomesDaFala={meu:'seu',minha:'sua',meus:'seus',minhas:'suas',nosso:'seu',nossa:'sua'};
+const tempoDoRelato={hoje:'naquele dia',amanhã:'no dia seguinte',ontem:'na véspera',agora:'naquele momento'};
+const interrogativo=/^(?:por que|o que|que|quem|como|quando|aonde|onde|quais|qual|quant[oa]s?)(?!\p{L})/iu;
+function meioDaFrase(s){
+ return interno(s).replace(/^(?:Onde|Quem|Como|Qual|Quais|Quanto|Quanta|Quantos|Quantas|Por|Você|Vocês|Amanhã|Hoje|Ontem|Agora|Aqui|Já|Talvez|Ainda|Sempre|Nunca|Que|Aonde)(?!\p{L})/u,p=>p.toLowerCase());
+}
+
+function compararTrecho(fala,ato,ctx){
+ const pergunta=ato==='perguntar',diretiva=ato==='pedir'||ato==='ordenar';
+ const corpo=fala.replace(/[.!?…]+$/u,'').trim();
+ const elo=pergunta?(interrogativo.test(corpo)?'':'se '):'que ';
+ const agora=ctx.agora||ctx.perdura;
+
+ // Procure um núcleo reconhecível antes de ajustar a pessoa. Não troque o nome em “o trabalho”.
+ let mudouVerbo=false;
+ const base=meioDaFrase(corpo).replace(/\p{L}+/gu,(original,i,texto)=>{
+  if(mudouVerbo)return original;
+  const termo=original.toLowerCase();
+  const forma=transporVerbo(termo,agora,diretiva);
+  if(!forma)return original;
+  const esquerda=texto.slice(0,i);
+  if(/(?:^|\s)(?:o|a|um|uma|no|na|do|da|meu|minha|seu|sua)\s+$/iu.test(esquerda))return original;
+  if(i>0&&/^\p{Lu}/u.test(original))return original;
+  mudouVerbo=true;
+  return forma;
+ });
+ // Uma posse simples com dois participantes fica explícita no relato.
+ const identificada=ctx.fonte && ctx.ouvinte
+  ?base.replace(/(?<!\p{L})(?:meu|minha|meus|minhas)\s+(\p{L}+)(?=[.!?,…]*$)/iu,(_,objeto)=>objeto+' de '+ctx.fonte)
+  :base;
+ const participante=identificada.replace(/\p{L}+/gu,original=>{
+  const t=original.toLowerCase();
+  if(Object.hasOwn(pronomesDaFala,t))return pronomesDaFala[t];
+  if(t==='você'&&ctx.ouvinte)return ctx.ouvinte;
+  if(mudouVerbo&&(t==='eu'||t==='nós'))return '';
+  return original;
+ }).replace(/[ \t]+/gu,' ').trim();
+ const relato=participante.replace(/\p{L}+/gu,original=>{
+  const t=original.toLowerCase();
+  if(t==='aqui')return ctx.lugar;
+  if(!ctx.agora&&Object.hasOwn(tempoDoRelato,t))return tempoDoRelato[t];
+  return original;
+ });
+ let livre=inicio(participante)+(/[!?…]+$/u.exec(fala)?.[0]??(pergunta?'?':'.'));
+ if(diretiva){
+  const sujeito=ctx.ouvinte?ctx.ouvinte+' ':'';
+  livre=(ato==='pedir'?'Se ao menos ':'Que ')+sujeito+participante+'!';
+ }
+ const nota=mudouVerbo
+  ?'Confira a conjugação e os pronomes. A versão livre conserva as referências de tempo e lugar da personagem.'
+  :'Revise a conjugação e os pronomes. A oficina conservou o verbo da fala porque não reconheceu uma transposição segura.';
+ return {
+  fala:/[.!?…]$/u.test(fala)?fala:fala+(pergunta?'?':'.'),
+  ato:verbosDeRelato[ato],relato:()=>elo+relato,livre:()=>livre,nota
+ };
+}
 function prepararMoldesDiscurso(){
  const select=$('molde-voz'),form=$('cena-discurso'),destino=$('cenas-comparadas');
+ const turno=$('turno-voz'),fonte=$('voz-fonte'),ouvinte=$('voz-ouvinte');
+ const ato=$('ato-voz'),previa=$('fala-atual');
+ let textoAtual, falas=[];
+ const nomesExemplo={fonte:'Lia',ouvinte:'Rui'};
+
  for(const [chave,m] of Object.entries(moldesDiscurso)){
-  const o=el('option',m.nome);o.value=chave;select.append(o);
+  const o=el('option',m.nome);o.value=chave;$('exemplos-voz').append(o);
  }
  function atualizar(){
-  $('validade-voz').hidden=select.value!=='estado'||$('quando-voz').value==='agora';
-  $('onde-voz').disabled=select.value!=='plano';
+  const proprio=select.value==='trecho';
+  $('personalizar-voz').hidden=!proprio;
+  const estado=proprio?/(?<!\p{L})(?:estou|está|sou|tenho)(?!\p{L})/iu.test(previa.textContent):select.value==='estado';
+  $('validade-voz').hidden=!estado||$('quando-voz').value==='agora';
+  $('onde-voz').disabled=proprio?!/\baqui\b/iu.test(previa.textContent):select.value!=='plano';
   destino.replaceChildren();
  }
- form.oninput=atualizar;
- form.onchange=atualizar;
- atualizar();
- form.onsubmit=e=>{
-  e.preventDefault();destino.replaceChildren();
-  const fonte=$('voz-fonte').value.trim(),ouvinte=$('voz-ouvinte').value.trim();
-  if(!words(fonte).length||!words(ouvinte).length||fonte.toLocaleLowerCase('pt-BR')===ouvinte.toLocaleLowerCase('pt-BR')){
-   destino.append(el('p','Identifique duas personagens distintas para esta cena.'));return;
+ function escolherFala(){
+  const dados=falas[turno.selectedIndex];
+  previa.textContent=dados?.fala||'Escreva uma fala no campo Trecho de trabalho, acima.';
+  ato.value=dados?.ato||'dizer';
+  fonte.value=dados?.fonte??'';
+  ouvinte.value=dados?.ouvinte??'';
+  $('ainda-voz').checked=false;
+  atualizar();
+ }
+ function sincronizar(){
+  const texto=$('frase').value;
+  if(texto===textoAtual)return;
+  textoAtual=texto;
+  select.value='trecho';
+  falas=falasDoTrecho(texto);
+  turno.replaceChildren();
+  for(const [i,dados] of falas.entries()){
+   const item=el('option',(i+1)+' · '+dados.fala);
+   item.value=String(i);turno.append(item);
   }
-  const agora=$('quando-voz').value==='agora',m=moldesDiscurso[select.value];
-  const ctx={fonte,ouvinte,agora,perdura:$('ainda-voz').checked,lugar:$('onde-voz').value==='perto'?'aqui':'lá',diaFuturo:agora?'amanhã':'no dia seguinte'};
-  const verbo=m.ato[agora?0:1],intro=fonte+' '+verbo+' a '+ouvinte;
+  $('escolher-turno').hidden=falas.length<2;
+  escolherFala();
+ }
+ select.onchange=()=>{
+  if(select.value==='trecho'){escolherFala();return;}
+  fonte.value=nomesExemplo.fonte;
+  ouvinte.value=nomesExemplo.ouvinte;
+  atualizar();
+ };
+ turno.onchange=escolherFala;
+ form.oninput=e=>{
+  const dados=select.value==='trecho'?falas[turno.selectedIndex]:nomesExemplo;
+  if(dados && e.target===fonte)dados.fonte=fonte.value;
+  if(dados && e.target===ouvinte)dados.ouvinte=ouvinte.value;
+  if(dados && e.target===ato)dados.ato=ato.value;
+  atualizar();
+ };
+ form.onchange=atualizar;
+ $('frase').addEventListener('input',()=>{
+  destino.replaceChildren();
+  if($('laboratorio-discurso').open)sincronizar();
+ });
+ $('laboratorio-discurso').addEventListener('toggle',sincronizar);
+ sincronizar();
+ form.onsubmit=e=>{
+  e.preventDefault();
+  sincronizar();
+  destino.replaceChildren();
+  const proprio=select.value==='trecho';
+  const fala=falas[turno.selectedIndex]?.fala;
+  if(proprio&&!fala){
+   destino.append(el('p','Digite a fala que quer comparar no campo Trecho de trabalho.'));
+   $('frase').focus();return;
+  }
+  const quem=fonte.value.trim(),comQuem=ouvinte.value.trim();
+  if((quem&&!words(quem).length)||(comQuem&&!words(comQuem).length)||
+     (quem&&quem.toLocaleLowerCase('pt-BR')===comQuem.toLocaleLowerCase('pt-BR'))){
+   destino.append(el('p','Confira os nomes das duas personagens.'));return;
+  }
   const pos=$('posicao-voz').value;
+  if(pos==='meio'&&!comQuem){
+   destino.append(el('p','Preencha “Com quem” para inserir um vocativo.'));ouvinte.focus();return;
+  }
+  const agora=$('quando-voz').value==='agora';
+  const ctx={
+   fonte:quem,ouvinte:comQuem,agora,perdura:!$('validade-voz').hidden&&$('ainda-voz').checked,
+   lugar:$('onde-voz').value==='perto'?'aqui':'lá',diaFuturo:agora?'amanhã':'no dia seguinte'
+  };
+  const m=proprio?compararTrecho(fala,ato.value,ctx):moldesDiscurso[select.value];
+  const verbo=m.ato[agora?0:1];
+  const alvo=comQuem?' a '+comQuem:'';
+  const intro=(quem?quem+' '+verbo:inicio(verbo))+alvo;
   let direto='— '+m.fala;
   if(pos==='antes')direto=intro+':\n'+direto;
-  if(pos==='depois')direto=direto.replace(/\.$/u,'')+' — '+verbo+' '+fonte+' a '+ouvinte+'.';
-  if(pos==='meio')direto='— '+ouvinte+' — '+verbo+' '+fonte+' —, '+m.fala[0].toLocaleLowerCase('pt-BR')+m.fala.slice(1);
+  if(pos==='depois')direto=direto.replace(/(?<!\.)\.$/u,'')+' — '+verbo+(quem?' '+quem:'')+alvo+'.';
+  if(pos==='meio'){
+   const continuacao=proprio?meioDaFrase(m.fala):m.fala[0].toLocaleLowerCase('pt-BR')+m.fala.slice(1);
+   direto='— '+comQuem+' — '+verbo+(quem?' '+quem:'')+' —, '+continuacao;
+  }
   const indireto=intro+' '+m.relato(ctx)+'.';
-  const livre=fonte+(agora?' olha':' olhou')+' para '+ouvinte+'. '+m.livre(ctx);
+  const olhar=!proprio&&quem&&comQuem?quem+(agora?' olha':' olhou')+' para '+comQuem+'. ':'';
+  const livre=olhar+m.livre(ctx);
   const notasDireto={
-   antes:'O nome de quem fala chega antes da voz. Os dois-pontos abrem a fala.',
+   antes:'A indicação de fala vem antes das palavras da personagem.',
    depois:'O leitor ouve a personagem antes de encontrar a atribuição.',
    meio:'O vocativo torna explícito o destinatário. A indicação do narrador ocupa a pausa que o separa da oração.',
    omitir:'Esta fala supõe que o turno já identifica a personagem. Teste a leitura num diálogo com mais de duas pessoas.'
   };
   for(const [titulo,frase,nota] of [
    ['Discurso direto',direto,notasDireto[pos]],
-   ['Discurso indireto',indireto,'O narrador identifica os participantes e incorpora o conteúdo ao relato.'],
-   ['Discurso indireto livre',livre,'O olhar situa a perspectiva. A frase seguinte experimenta a entoação da personagem.']
+   ['Discurso indireto',indireto,'O narrador incorpora o conteúdo ao relato.'],
+   ['Discurso indireto livre',livre,'A frase experimenta a entoação da personagem dentro da narração.']
   ]){
    const box=el('section',undefined,'item');
    box.append(el('h3',titulo),el('p',frase,'sample out'),el('p',nota,'hint editnote'),novoBotao('Examinar este trecho',()=>{$('laboratorio-discurso').open=false;usar(frase,'discurso');}));
@@ -537,12 +758,18 @@ function modo(next){
  $('frase').placeholder=next==='discurso'?'Cole uma fala ou um trecho narrativo.':next==='estilo'?'Cole um parágrafo para observar seu ritmo.':'Escreva uma frase em português.';
  $('entrada').hidden=next==='gerar';$('gerador').hidden=next!=='gerar';
  $('executar').textContent=next==='revisar'?'Preparar revisão →':next==='estilo'?'Ler o estilo →':next==='discurso'?'Ler as vozes →':'Analisar frase →';
+ $('margem-exemplo').hidden=next==='discurso';
  const dados=margens[next];
  ['titulo','texto','exemplo','fonte'].forEach((k,i)=>$('margem-'+k).textContent=dados[i]);
  $('resultado').replaceChildren();
  if(next!=='gerar' && $('frase').value.trim()) executar();
 }
-function usar(s,next){$('frase').value=s;contar();modo(next);$('frase').focus()}
+function usar(s,next){
+ $('frase').value=s;
+ $('frase').dispatchEvent(new Event('input'));
+ modo(next);
+ $('frase').focus();
+}
 function analisar(s){
  const res=$('resultado');res.append(el('h2','Leitura da frase'));
  const vozes=lerVozes(s);
@@ -664,6 +891,7 @@ $('relacao').onchange=()=>{
  campos(eraExemplo);
 };$('modelo').onclick=()=>campos(true);
 $('gerador').onsubmit=gerar;$('gerador').oninput=()=>$('resultado').replaceChildren();
+$('frase').value=exemplos[0];
 prepararMoldesDiscurso();
-$('frase').value=exemplos[0];campos(false);contar();modo('analisar');
+campos(false);contar();modo('analisar');
 </script></body></html>
