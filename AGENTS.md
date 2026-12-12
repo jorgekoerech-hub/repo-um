@@ -46,4 +46,12 @@ Material da pessoa: “As portas abriram e o público entrou.”
 
 ## Interface
 
+As cinco abas de `oficina/index.html` compartilham o texto de trabalho. Na primeira visita o campo começa vazio. Para experimentar um modelo, clique em **Usar exemplo**. A página tenta guardar o último texto pessoal na sessão da aba.
+
+Em **Analisar**, as leituras seguem a organização de Antônio Joaquim Severino aplicada ao estudo de Garcia. A textual mostra a construção, a temática acompanha o encadeamento e a interpretativa distingue o que se afirma do que seria preciso demonstrar. A opção **Completa** reúne as três. **Ver prompt para esta análise** abre um roteiro editável já preenchido com o texto atual. A leitura local usa regras e não envia o texto a um serviço de IA.
+
+Em **Revisar**, confira a reescrita antes de adotá-la. Os seis critérios do § 1.1.1 orientam a leitura do original. As referências aos blocos 23 a 32 seguem a numeração do estudo fornecido, não a da edição do livro. Em **Gerar**, confirme a divisão da frase e escolha a relação se ela ficar em aberto.
+
 Abra `oficina/index.html` em um navegador. A página é autônoma e oferece leitura por pistas textuais, revisão guiada e geração por moldes com duas ideias fornecidas pela pessoa. A aba Estilo localiza pistas de ritmo e permite comparar uma reescrita com o original. Em Gerar, três acontecimentos também podem ser compostos em três cadências. Em Discurso, leia as marcas de voz de um texto, experimente uma reescrita ou transponha uma cena controlada para as três formas. Para análise contextual ou geração livre a partir de um tema, use os modos acima na conversa. Para servir a página na máquina de nuvem, execute `python3 -m http.server 3000 --bind 0.0.0.0 --directory /workspace/repo-um/oficina`.
+
+O teste opcional `python3 tests/oficina.py` usa Playwright e Chromium para conferir a página sem conexão. O uso normal da oficina dispensa a instalação desses pacotes.
