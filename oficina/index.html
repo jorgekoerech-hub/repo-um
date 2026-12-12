@@ -13,6 +13,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500}.intro{pad
 
 .ritmo,.observacoes{margin:19px 0}.faixas{margin:8px 0 0;padding:0;list-style:none}.faixas summary{display:flex;align-items:center;gap:10px;padding:6px 2px;font:500 13px var(--sans)}.faixas summary::before{content:'▸'}.faixas details[open] summary::before{content:'▾'}.faixas summary>span:last-child{min-width:72px;text-align:right}.trilho{flex:1;background:#eeeee4;height:8px;border-radius:2px}.trilho span{display:block;height:inherit;background:#688466;border-radius:2px}.faixas details p{padding:6px 0 12px}.comparacao{display:grid;grid-template-columns:1fr 1fr;gap:20px}.comparacao .ritmo{min-width:0}.comparacao .ritmo:nth-child(2) .trilho span{background:var(--clay)}.observacoes details{border-top:1px solid var(--line);padding-bottom:7px}.observacoes details p{margin-bottom:7px}.citacao,.fio{padding:7px 12px;border-left:2px solid #9da98d;background:#eeefe6;overflow-wrap:anywhere}.citacao{margin:1px 0 9px;font:19px/1.4 var(--serif)}#ritmos-gerados{margin-top:15px}#ritmos-gerados input{width:100%}#ritmos-gerados summary{font-family:var(--serif);font-size:22px}button+div[aria-live]{margin-top:18px}.tabs{flex-wrap:wrap}@media(max-width:620px){.comparacao{grid-template-columns:1fr;gap:2px}}
 .laboratorio{margin-top:16px}.laboratorio>summary{font:500 24px var(--serif)}.laboratorio input:not([type=checkbox]),.laboratorio select{width:100%}.pares{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pares>div{min-width:0}.escolha{display:block;margin-top:15px}.tabs button{white-space:nowrap}@media(max-width:600px){.pares{grid-template-columns:1fr;gap:0}.tabs button{padding:10px 7px;font-size:14px}}
+#gerador{margin-top:16px}
+#margem-exemplo{overflow-wrap:anywhere;white-space:pre-wrap;max-height:12em;overflow:auto}
+.desk{overflow-wrap:anywhere}
+.acoes-edicao{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 </style>
 </head>
 <body>
@@ -23,22 +27,27 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500}.intro{pad
 <div class="layout">
 <div class="desk">
 <section id="entrada" class="box">
-<div class="row"><label class="caption" for="frase">Frase de trabalho</label><button type="button" id="exemplo" class="linkbtn">Trocar exemplo</button></div>
+<div class="row"><label class="caption" for="frase">Frase de trabalho</label>
+<div class="acoes-edicao">
+<button type="button" id="retomar" class="linkbtn" hidden>Voltar ao meu texto</button>
+<button type="button" id="exemplo" class="linkbtn">Usar exemplo</button>
+</div></div>
 <textarea class="editor" id="frase" required rows="2" placeholder="Escreva uma frase em português."></textarea>
 <div class="row"><span class="meta" id="contagem"></span><button class="primary" id="executar">Analisar frase <span aria-hidden="true">→</span></button></div>
 </section>
 <form id="gerador" class="box" hidden>
 <h2>Compor um período</h2>
+<p class="hint fine" id="origem-ideias"></p>
 <label class="field" for="relacao">Relação entre as ideias</label><select id="relacao"></select>
 <label class="field" for="nucleo">Ideia principal</label><input id="nucleo" required><label class="field" id="apoio-label" for="apoio">Circunstância</label><input id="apoio" required><p class="hint fine" id="orientacao"></p>
 <div class="row actions"><button type="button" id="modelo" class="linkbtn">Preencher exemplo</button><button class="primary">Gerar versões <span aria-hidden="true">→</span></button></div>
 </form>
 <details id="ritmos-gerados" class="box" hidden><summary>Compor a mesma cena em três ritmos</summary>
 <form id="cena"><p class="hint">Escreva três acontecimentos em ordem, cada um em uma oração declarativa. Use a maiúscula nos nomes próprios e comece sem conectivo.</p>
-<label class="field" for="acao1">Primeiro acontecimento</label><input id="acao1" required placeholder="Lia abriu a janela">
-<label class="field" for="acao2">Segundo acontecimento</label><input id="acao2" required placeholder="o pássaro ergueu a cabeça">
-<label class="field" for="acao3">Terceiro acontecimento</label><input id="acao3" required placeholder="a sala se encheu de canto">
-<div class="row actions"><button type="button" id="exemplo-cena" class="linkbtn">Usar a cena da janela</button><button class="primary">Experimentar três ritmos</button></div></form></details>
+<label class="field" for="acao1">Primeiro acontecimento</label><input id="acao1" required>
+<label class="field" for="acao2">Segundo acontecimento</label><input id="acao2" required>
+<label class="field" for="acao3">Terceiro acontecimento</label><input id="acao3" required>
+<div class="row actions"><button type="button" id="exemplo-cena" class="linkbtn">Usar exemplo de cena</button><button class="primary">Experimentar três ritmos</button></div></form></details>
 <details id="laboratorio-discurso" class="box laboratorio" hidden>
 <summary>Transpor uma cena</summary>
 <form id="cena-discurso">
@@ -232,7 +241,7 @@ function discurso(s){
   if(edit.value.trim()===s){retorno.append(el('p','A reescrita coincide com o original. Experimente mudar quem formula a pergunta ou onde entra a atribuição.'));return;}
   retorno.append(el('h3','Leitura da reescrita'),painelVozes(edit.value));
  });
- lab.append(label,edit,el('p','Conserve a situação e teste outra maneira de entregar a fala ao leitor. Compare com o original acima.','hint editnote'),conferir,retorno);
+ lab.append(label,edit,el('p','Conserve a situação e teste outra maneira de entregar a fala ao leitor. Compare com o original acima.','hint editnote'),acoesDaVersao(edit,conferir),retorno);
  r.append(lab);
 }
 // Cada molde mantém definidos o fato, o ato de fala e os participantes.
@@ -468,12 +477,7 @@ function prepararMoldesDiscurso(){
   atualizar();
  };
  form.onchange=atualizar;
- $('frase').addEventListener('input',()=>{
-  destino.replaceChildren();
-  if($('laboratorio-discurso').open)sincronizar();
- });
  $('laboratorio-discurso').addEventListener('toggle',sincronizar);
- sincronizar();
  form.onsubmit=e=>{
   e.preventDefault();
   sincronizar();
@@ -528,6 +532,12 @@ function prepararMoldesDiscurso(){
    destino.append(box);
   }
   destino.append(el('p',m.nota,'fio'));
+ };
+ return function atualizarTrecho(){
+  destino.replaceChildren();
+  textoAtual=undefined;
+  select.value='trecho';
+  if($('laboratorio-discurso').open)sincronizar();
  };
 }
 </script>
@@ -682,7 +692,7 @@ function estilo(s){
   comparacao.append(el('h3','Leitura comparada'),par,observacoesEstilo(outras));
  });
  edit.oninput=()=>{draftsEstilo.set(s,edit.value);comparacao.replaceChildren();};
- lab.append(label,edit,el('p','Mude um recurso por vez. Os dois mapas usam a mesma escala para você enxergar onde a pausa mudou.','hint editnote'),comparar,comparacao);res.append(lab);
+ lab.append(label,edit,el('p','Mude um recurso por vez. Os dois mapas usam a mesma escala para você enxergar onde a pausa mudou.','hint editnote'),acoesDaVersao(edit,comparar),comparacao);res.append(lab);
 }
 
 for(const [titulo,ref,nota] of [...guia,...Object.values(conceitosEstilo),...guiaDiscurso]){
@@ -697,17 +707,17 @@ const exemplos=[
  'A fila dobrava a esquina como um rio estreito.'
 ];
 const margens={
- discurso:['Quem ouve essa voz?','Quem poderia dizer estas palavras nesta cena? Procure o gesto que prepara a fala e a expressão que revela um ponto de vista.','Lia olhou para o gancho vazio. Onde estaria a bendita chave?','PDF Discurso · §§ 3.1 e 4.0 · pp. 1–3 e 17–22'],
- estilo:['Onde respirar','Leia a mesma cena em dois ritmos. O ponto pode dar peso a um gesto que, no meio do período, passaria depressa.','O pássaro calou. A janela ainda tremia.','Segundo PDF · §§ 2.1–2.8 · pp. 1–26'],
- analisar:['A ideia em relevo','Qual acontecimento você contaria a alguém que acabou de chegar? Procure onde ele aparece no período.','A praça já estava vazia quando o sino tocou.','§ 1.5.1 · Ponto de vista · pp. 34–38'],
- revisar:['A ordem da notícia','Leia a primeira versão em voz alta. Na segunda, perceba em que momento se completa a informação que você quer destacar.','Quando o sino tocou, a praça já estava vazia.','§ 1.5.3 · Posição da oração principal · pp. 43–47'],
- gerar:['Um fato, um propósito','Decida se a segunda ideia dá o motivo, indica uma meta ou situa o fato no tempo. Essa decisão orienta a escolha do conectivo.','A menina abriu o caderno para desenhar a praça.','§ 1.6 · Relações entre as ideias · pp. 48–79']
+ discurso:['Quem ouve essa voz?','Quem poderia dizer estas palavras nesta cena? Procure o gesto que prepara a fala e a expressão que revela um ponto de vista.','PDF Discurso · §§ 3.1 e 4.0 · pp. 1–3 e 17–22'],
+ estilo:['Onde respirar','Leia a mesma cena em dois ritmos. O ponto pode dar peso a um gesto que, no meio do período, passaria depressa.','Segundo PDF · §§ 2.1–2.8 · pp. 1–26'],
+ analisar:['A ideia em relevo','Qual acontecimento você contaria a alguém que acabou de chegar? Procure onde ele aparece no período.','§ 1.5.1 · Ponto de vista · pp. 34–38'],
+ revisar:['A ordem da notícia','Leia a primeira versão em voz alta. Na segunda, perceba em que momento se completa a informação que você quer destacar.','§ 1.5.3 · Posição da oração principal · pp. 43–47'],
+ gerar:['Um fato, um propósito','Decida se a segunda ideia dá o motivo, indica uma meta ou situa o fato no tempo. Essa decisão orienta a escolha do conectivo.','§ 1.6 · Relações entre as ideias · pp. 48–79']
 };
 const modelos={
  causa:['Causa','O que motivou o fato?','Use uma oração no indicativo, sem o conectivo.','a feira mudou de lugar','a rua alagou','porque','uma vez que'],
  tempo:['Tempo','Quando aconteceu?','Use uma oração com o verbo no tempo adequado, sem “quando”.','a plateia se levantou','a cortina caiu','quando','quando'],
  concessao:['Concessão','Que obstáculo persistia?','Use uma oração no subjuntivo, sem “embora”.','Lia continuou a ler','o vento virasse as páginas','embora','embora'],
- condicao:['Condição','De que depende o fato?','Para uma hipótese futura, use o futuro do subjuntivo, como em “a chuva passar”.','a feira voltará à praça','a chuva passar','se','se'],
+ condicao:['Condição','De que depende o fato?','Para uma hipótese futura, use o futuro do subjuntivo.','a feira voltará à praça','a chuva passar','se','se'],
  fim:['Finalidade','Com qual intenção?','Use um infinitivo cujo sujeito seja o agente da ideia principal.','Lia abriu a janela','ouvir os músicos','para','para']
 };
 for(const [key,[nome]] of Object.entries(modelos)){ const o=el('option',nome); o.value=key; $('relacao').append(o); }
@@ -746,7 +756,50 @@ function interno(s){
 function novoBotao(label,acao){
  const b=el('button',label,'secondary'); b.type='button'; b.addEventListener('click',acao);return b;
 }
+function aplicarVersao(editor,destino){
+ if(!editor.value.trim()){
+  editor.focus();
+  editor.setCustomValidity('Escreva uma versão para usar nas outras abas.');
+  editor.reportValidity();
+  editor.setCustomValidity('');
+  return;
+ }
+ usar(editor.value,destino);
+}
+function acoesDaVersao(editor,comparar){
+ const botoes=el('div',undefined,'acoes-edicao');
+ botoes.append(comparar,novoBotao('Usar como texto de trabalho',()=>aplicarVersao(editor,mode)));
+ return botoes;
+}
+const chaveTexto='oficina.fraseDeTrabalho';
 let mode='analisar',indice=0;
+let textoPessoal='';
+let usandoExemplo=false;
+let geradorAtualizado=false;
+
+function atualizarTexto(exemplo=false){
+ const texto=$('frase').value;
+ usandoExemplo=exemplo;
+ if(!exemplo){
+  textoPessoal=texto;
+  try{
+   if(texto.trim())sessionStorage.setItem(chaveTexto,texto);
+   else sessionStorage.removeItem(chaveTexto);
+  }catch{
+   // Alguns navegadores bloqueiam o armazenamento de arquivos abertos localmente.
+  }
+ }
+ $('retomar').hidden=!exemplo||!textoPessoal.trim();
+ $('exemplo').textContent=exemplo?'Trocar exemplo':'Usar exemplo';
+ $('margem-exemplo').textContent=texto.trim();
+ $('margem-exemplo').hidden=!texto.trim();
+ $('resultado').replaceChildren();
+ contar();
+ atualizarDiscurso();
+ geradorAtualizado=false;
+ if(mode==='gerar')preencherGerador();
+}
+
 function modo(next){
  mode=next;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===next)));
@@ -756,17 +809,20 @@ function modo(next){
  document.querySelector('label[for="frase"]').textContent=trecho?'Trecho de trabalho':'Frase de trabalho';
  $('frase').rows=trecho?4:2;
  $('frase').placeholder=next==='discurso'?'Cole uma fala ou um trecho narrativo.':next==='estilo'?'Cole um parágrafo para observar seu ritmo.':'Escreva uma frase em português.';
- $('entrada').hidden=next==='gerar';$('gerador').hidden=next!=='gerar';
+ $('gerador').hidden=next!=='gerar';
+ $('executar').hidden=next==='gerar';
+ $('exemplo').hidden=next==='gerar';
  $('executar').textContent=next==='revisar'?'Preparar revisão →':next==='estilo'?'Ler o estilo →':next==='discurso'?'Ler as vozes →':'Analisar frase →';
- $('margem-exemplo').hidden=next==='discurso';
  const dados=margens[next];
- ['titulo','texto','exemplo','fonte'].forEach((k,i)=>$('margem-'+k).textContent=dados[i]);
+ ['titulo','texto','fonte'].forEach((k,i)=>$('margem-'+k).textContent=dados[i]);
  $('resultado').replaceChildren();
- if(next!=='gerar' && $('frase').value.trim()) executar();
+ if(next==='gerar'){
+  if(!geradorAtualizado)preencherGerador();
+ }else if($('frase').value.trim())executar();
 }
-function usar(s,next){
+function usar(s,next,exemplo=false){
  $('frase').value=s;
- $('frase').dispatchEvent(new Event('input'));
+ atualizarTexto(exemplo);
  modo(next);
  $('frase').focus();
 }
@@ -830,21 +886,68 @@ function revisar(s){
  const l=el('label',proposta===s?'Sua reescrita':'Reescrita sugerida · editável','field');l.htmlFor='reescrita';
  const edit=el('textarea');edit.id='reescrita';edit.value=revisoes.get(s)??proposta;edit.required=true;
  edit.oninput=()=>revisoes.set(s,edit.value);
- n.append(l,edit,el('p','Compare com o original acima. Confira os fatos, a negação, o tempo verbal e o foco.','hint editnote'),novoBotao('Analisar a reescrita →',()=>{if(edit.reportValidity())usar(edit.value,'analisar')}));
- if(marcasDeVoz)n.append(novoBotao('Trabalhar o discurso →',()=>modo('discurso')));
+ n.append(l,edit,el('p','Compare com o original acima. Confira os fatos, a negação, o tempo verbal e o foco.','hint editnote'),novoBotao('Analisar a reescrita →',()=>aplicarVersao(edit,'analisar')));
+ if(marcasDeVoz)n.append(novoBotao('Trabalhar o discurso →',()=>aplicarVersao(edit,'discurso')));
  res.append(n);
 }
-function contar(){const n=words($('frase').value).length;$('contagem').textContent=n+' '+(n===1?'palavra':'palavras');}
+function contar(){
+ const n=words($('frase').value).length;
+ $('contagem').textContent=(usandoExemplo?'Exemplo · ':'')+n+' '+(n===1?'palavra':'palavras');
+}
 function executar(){
  const s=$('frase').value.trim();$('resultado').replaceChildren();
  if(!s){$('frase').focus();$('resultado').append(el('p','Escreva uma frase para começar.'));return;}
  if(mode==='discurso')discurso(s);else if(mode==='estilo')estilo(s);else if(mode==='analisar')analisar(s);else revisar(s);
 }
-function campos(exemplo){
- const m=modelos[$('relacao').value];$('apoio-label').textContent=m[1];$('orientacao').textContent=m[2];
- $('nucleo').placeholder=m[3];$('apoio').placeholder=m[4];
- if(exemplo){$('nucleo').value=m[3];$('apoio').value=m[4];}
+function campos(){
+ const m=modelos[$('relacao').value];
+ $('apoio-label').textContent=m[1];
+ $('orientacao').textContent=m[2];
  $('resultado').replaceChildren();
+}
+const relacoesGerador={
+ 'porque':'causa','já que':'causa','uma vez que':'causa',
+ 'quando':'tempo','enquanto':'tempo','embora':'concessao','se':'condicao'
+};
+function separarIdeias(s){
+ if(lerVozes(s).some(p=>p.forma))return null;
+ const par=partes(s);
+ if(par&&relacoesGerador[par.con]){
+  return {relacao:relacoesGerador[par.con],principal:par.principal,apoio:par.circ};
+ }
+ // Uma segunda pista pode pertencer à oração principal, como “se” em “a plateia se levantou”.
+ const abertura=/^(quando|enquanto|embora|se|porque|já que|uma vez que)\s+([^,]+),\s*([^,]+)$/iu.exec(s);
+ if(abertura){
+  return {relacao:relacoesGerador[abertura[1].toLowerCase()],principal:abertura[3],apoio:abertura[2]};
+ }
+ const condicao=/^([^,]+?)\s+se\s+((?:não\s+)?\p{L}+(?:ar|er|ir|asse|esse|isse)(?![\p{L}-])[^,]*)$/iu.exec(s);
+ if(condicao&&!/\b(?:sei|sabe|sabia|saber)\s*$/iu.test(condicao[1])){
+  return {relacao:'condicao',principal:condicao[1],apoio:condicao[2]};
+ }
+ // Aceite “para” seguido de infinitivo. Um destino como “para Recife” fica na ideia principal.
+ const finalidade='(?:para|a fim de|com o objetivo de)\\s+((?:não\\s+)?\\p{L}+(?:ar|er|ir)(?![\\p{L}-])[^,]*)';
+ const antes=new RegExp('^'+finalidade+',\\s*(.+)$','iu').exec(s);
+ if(antes)return {relacao:'fim',principal:antes[2],apoio:antes[1]};
+ const depois=new RegExp('^([^,]+?)\\s+'+finalidade+'$','iu').exec(s);
+ if(depois)return {relacao:'fim',principal:depois[1],apoio:depois[2]};
+ return null;
+}
+function preencherGerador(){
+ const texto=$('frase').value.trim();
+ const segmentos=texto.split(/[;\n]+/u).flatMap(periodosEstilo)
+  .map(p=>p.frase.replace(/\.$/u,'').trim());
+ const par=segmentos.length===1?separarIdeias(segmentos[0]):null;
+ $('relacao').value=par?.relacao??'causa';
+ $('nucleo').value=par?.principal??segmentos[0]??'';
+ $('apoio').value=par?.apoio??segmentos[1]??'';
+ acoesCena.forEach((campo,i)=>campo.value=segmentos[i]??'');
+ const origem=$('origem-ideias');
+ if(!segmentos.length)origem.textContent='Escreva duas ideias abaixo ou cole uma frase no campo de trabalho.';
+ else if(segmentos.length>=3)origem.textContent='As duas primeiras frases estão abaixo. Para combinar as três primeiras, abra “Compor a mesma cena em três ritmos”.';
+ else if(par||segmentos.length===2)origem.textContent='Confira as duas ideias do seu texto e a relação entre elas.';
+ else origem.textContent='Usei sua frase como ideia principal. Escolha a relação e complete a segunda ideia.';
+ campos();
+ geradorAtualizado=true;
 }
 function gerar(e){
  e.preventDefault();
@@ -862,7 +965,7 @@ function gerar(e){
  }
 }
 const acoesCena=['acao1','acao2','acao3'].map($);
-$('exemplo-cena').onclick=()=>{acoesCena.forEach(c=>c.value=c.placeholder);$('resultado').replaceChildren();};
+$('exemplo-cena').onclick=()=>usar('Lia abriu a janela. O pássaro ergueu a cabeça. A sala se encheu de canto.','gerar',true);
 $('cena').oninput=()=>$('resultado').replaceChildren();
 $('cena').onsubmit=e=>{
  e.preventDefault();
@@ -884,14 +987,34 @@ $('cena').onsubmit=e=>{
  }
 };
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.mode)modo(b.dataset.mode)});
-$('executar').onclick=executar;$('frase').oninput=()=>{contar();$('resultado').replaceChildren()};
-$('exemplo').onclick=()=>{if(mode==='discurso'){usar(amostrasDiscurso[indiceDiscurso],mode);indiceDiscurso=(indiceDiscurso+1)%amostrasDiscurso.length;return;}if(mode==='estilo'){usar(amostrasEstilo[exemploEstilo],mode);exemploEstilo=(exemploEstilo+1)%amostrasEstilo.length;return;}indice=(indice+1)%exemplos.length;usar(exemplos[indice],mode)};
-$('relacao').onchange=()=>{
- const eraExemplo=Object.values(modelos).some(m=>$('nucleo').value===m[3]&&$('apoio').value===m[4]);
- campos(eraExemplo);
-};$('modelo').onclick=()=>campos(true);
-$('gerador').onsubmit=gerar;$('gerador').oninput=()=>$('resultado').replaceChildren();
-$('frase').value=exemplos[0];
-prepararMoldesDiscurso();
-campos(false);contar();modo('analisar');
+$('executar').onclick=executar;
+$('frase').oninput=()=>atualizarTexto();
+$('retomar').onclick=()=>usar(textoPessoal,mode);
+$('exemplo').onclick=()=>{
+ if(mode==='discurso'){
+  usar(amostrasDiscurso[indiceDiscurso],mode,true);
+  indiceDiscurso=(indiceDiscurso+1)%amostrasDiscurso.length;
+ }else if(mode==='estilo'){
+  usar(amostrasEstilo[exemploEstilo],mode,true);
+  exemploEstilo=(exemploEstilo+1)%amostrasEstilo.length;
+ }else{
+  usar(exemplos[indice],mode,true);
+  indice=(indice+1)%exemplos.length;
+ }
+};
+$('relacao').onchange=campos;
+$('modelo').onclick=()=>{
+ const m=modelos[$('relacao').value];
+ usar(inicio(m[6])+' '+m[4]+', '+m[3]+'.','gerar',true);
+};
+$('gerador').onsubmit=gerar;
+$('gerador').oninput=()=>$('resultado').replaceChildren();
+const atualizarDiscurso=prepararMoldesDiscurso();
+try{
+ $('frase').value=sessionStorage.getItem(chaveTexto)??'';
+}catch{
+ $('frase').value='';
+}
+atualizarTexto();
+modo('analisar');
 </script></body></html>
