@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina da frase · Caderno de prosa</title>
+<style>
+:root{--paper:#f8f6ef;--sheet:#fffdf7;--ink:#282c24;--green:#334c3c;--clay:#9d462c;--line:#d7d6c9;--muted:#565c50;--serif:"Source Serif 4","PT Serif",Georgia,serif;--sans:"DM Sans","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button,a,input,textarea,select,summary{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ac663f;outline-offset:3px}a{color:var(--green)}
+.shell{width:min(1140px,calc(100% - 64px));margin:auto}header{border-bottom:1px solid var(--line)}.bar{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font:bold 19px var(--serif);display:flex;gap:12px;align-items:center}.mark{display:grid;place-items:center;width:32px;height:34px;border-radius:2px;background:var(--green);color:var(--paper);font:italic 29px/1 Georgia}.bar a{color:var(--ink);font-size:14px;text-underline-offset:5px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500}.intro{padding:clamp(28px,5vw,65px) 0 29px}.intro h1{font-size:clamp(48px,6.7vw,90px);line-height:1;letter-spacing:-.06em}.intro h1 i{color:var(--green);font-weight:400}.intro p{margin-top:17px;color:var(--muted);max-width:66ch}.tabs{display:flex;border-bottom:1px solid var(--line);gap:10px}.tabs button{border:0;background:none;padding:12px 24px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}.tabs [aria-pressed=true]{color:var(--green);border-color:var(--green);background:#e9ece1;border-radius:4px 4px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,.4fr);gap:clamp(24px,4vw,60px);padding:32px 0 42px;align-items:start}.desk{min-width:0}.box{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,32px)}.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.caption,.eyebrow{font:600 11px/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase}.eyebrow{color:var(--clay)}h2{font-size:32px;line-height:1.2;letter-spacing:-.035em}h3{font-size:23px;line-height:1.25;letter-spacing:-.025em}textarea,input,select{border:1px solid #a9afa1;border-radius:3px;background:#fffef9;padding:10px;max-width:100%}textarea{display:block;width:100%;resize:vertical;font:21px/1.55 var(--serif);min-height:90px}.editor{margin:18px 0 14px;background:#faf9f2;padding:17px;min-height:116px}.linkbtn{border:0;border-bottom:1px solid currentColor;background:none;color:var(--green);padding:0;font-size:14px}.primary,.secondary{border-radius:4px;font-size:14px;font-weight:600;padding:10px 17px;display:inline-flex;align-items:center;gap:16px}.primary{color:white;background:var(--green);border:1px solid var(--green)}.primary:hover{background:#253b2e}.secondary{color:var(--green);background:var(--sheet);border:1px solid #a9afa1}.meta,small,.hint{font-size:14px;color:var(--muted)}.meta{font-size:12px}.result{margin-top:28px}.result>h2{margin-bottom:15px}.result h3{margin-bottom:8px}.item{border-top:1px solid var(--line);padding:17px 0}.item p+p{margin-top:8px}.sample{font:22px/1.5 var(--serif);overflow-wrap:anywhere}.tag{display:inline-block;color:#324a38;background:#e4eadf;border-radius:3px;padding:2px 7px;font:600 12px/1.6 var(--sans);margin-bottom:9px}.aside{background:#e9eddf;padding:25px;border-top:3px solid var(--green);border-radius:2px}.aside .eyebrow{color:var(--green)}.aside h2{margin:12px 0;font-size:31px}.aside blockquote{border-left:2px solid #91a282;padding-left:14px;margin:18px 0;font:italic 21px/1.48 var(--serif)}.aside small{display:block;line-height:1.5}.guide{border-top:2px solid var(--ink);padding:27px 0 40px}.guide>p{margin:9px 0 20px}.guide details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:13px 3px;color:var(--green);font-weight:600}.guide details p{padding:0 5px 16px;max-width:80ch}label.field{display:block;font-weight:600;margin:17px 0 5px}.field+textarea,.field+input{width:100%}.actions{margin-top:14px}.fine{margin-top:8px}.out{white-space:pre-wrap;overflow-wrap:anywhere}.editnote{margin:12px 0}.guide:focus{outline:none}[hidden]{display:none!important}
+@media(max-width:750px){.shell{width:min(100% - 32px,640px)}.layout{grid-template-columns:1fr}.tabs{gap:0}.tabs button{flex:1;padding:11px 8px}.bar{height:56px}.intro{padding-top:32px}.aside{padding:19px}.bar a{font-size:13px}}
+
+.ritmo,.observacoes{margin:19px 0}.faixas{margin:8px 0 0;padding:0;list-style:none}.faixas summary{display:flex;align-items:center;gap:10px;padding:6px 2px;font:500 13px var(--sans)}.faixas summary::before{content:'▸'}.faixas details[open] summary::before{content:'▾'}.faixas summary>span:last-child{min-width:72px;text-align:right}.trilho{flex:1;background:#eeeee4;height:8px;border-radius:2px}.trilho span{display:block;height:inherit;background:#688466;border-radius:2px}.faixas details p{padding:6px 0 12px}.comparacao{display:grid;grid-template-columns:1fr 1fr;gap:20px}.comparacao .ritmo{min-width:0}.comparacao .ritmo:nth-child(2) .trilho span{background:var(--clay)}.observacoes details{border-top:1px solid var(--line);padding-bottom:7px}.observacoes details p{margin-bottom:7px}.citacao,.fio{padding:7px 12px;border-left:2px solid #9da98d;background:#eeefe6;overflow-wrap:anywhere}.citacao{margin:1px 0 9px;font:19px/1.4 var(--serif)}#ritmos-gerados{margin-top:15px}#ritmos-gerados input{width:100%}#ritmos-gerados summary{font-family:var(--serif);font-size:22px}button+div[aria-live]{margin-top:18px}.tabs{flex-wrap:wrap}@media(max-width:620px){.comparacao{grid-template-columns:1fr;gap:2px}}
+.laboratorio{margin-top:16px}.laboratorio>summary{font:500 24px var(--serif)}.laboratorio input:not([type=checkbox]),.laboratorio select{width:100%}.pares{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pares>div{min-width:0}.escolha{display:block;margin-top:15px}.tabs button{white-space:nowrap}@media(max-width:600px){.pares{grid-template-columns:1fr;gap:0}.tabs button{padding:10px 7px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="bar shell"><div class="brand"><span class="mark" aria-hidden="true">¶</span>Caderno de prosa</div><a href="#guia">Guia de leitura ↓</a></div></header>
+<main class="shell">
+<div class="intro"><h1>Oficina da <i>frase</i></h1><p>Investigue como as ideias se ligam. Experimente outra ordem e ouça o que muda.</p></div>
+<nav class="tabs" aria-label="Modo de trabalho"><button data-mode="analisar" aria-pressed="true">Analisar</button><button data-mode="revisar" aria-pressed="false">Revisar</button><button data-mode="gerar" aria-pressed="false">Gerar</button><button data-mode="estilo" aria-pressed="false">Estilo</button><button data-mode="discurso" aria-pressed="false">Discurso</button></nav>
+<div class="layout">
+<div class="desk">
+<section id="entrada" class="box">
+<div class="row"><label class="caption" for="frase">Frase de trabalho</label><button type="button" id="exemplo" class="linkbtn">Trocar exemplo</button></div>
+<textarea class="editor" id="frase" required rows="2" placeholder="Escreva uma frase em português."></textarea>
+<div class="row"><span class="meta" id="contagem"></span><button class="primary" id="executar">Analisar frase <span aria-hidden="true">→</span></button></div>
+</section>
+<form id="gerador" class="box" hidden>
+<h2>Compor um período</h2>
+<label class="field" for="relacao">Relação entre as ideias</label><select id="relacao"></select>
+<label class="field" for="nucleo">Ideia principal</label><input id="nucleo" required><label class="field" id="apoio-label" for="apoio">Circunstância</label><input id="apoio" required><p class="hint fine" id="orientacao"></p>
+<div class="row actions"><button type="button" id="modelo" class="linkbtn">Preencher exemplo</button><button class="primary">Gerar versões <span aria-hidden="true">→</span></button></div>
+</form>
+<details id="ritmos-gerados" class="box" hidden><summary>Compor a mesma cena em três ritmos</summary>
+<form id="cena"><p class="hint">Escreva três acontecimentos em ordem, cada um em uma oração declarativa. Use a maiúscula nos nomes próprios e comece sem conectivo.</p>
+<label class="field" for="acao1">Primeiro acontecimento</label><input id="acao1" required placeholder="Lia abriu a janela">
+<label class="field" for="acao2">Segundo acontecimento</label><input id="acao2" required placeholder="o pássaro ergueu a cabeça">
+<label class="field" for="acao3">Terceiro acontecimento</label><input id="acao3" required placeholder="a sala se encheu de canto">
+<div class="row actions"><button type="button" id="exemplo-cena" class="linkbtn">Usar a cena da janela</button><button class="primary">Experimentar três ritmos</button></div></form></details>
+<details id="laboratorio-discurso" class="box laboratorio" hidden>
+<summary>Transpor uma cena</summary>
+<form id="cena-discurso">
+<p class="hint">Um narrador de fora acompanha duas personagens. Mude uma condição por vez e compare as três formas de contar.</p>
+<div class="pares">
+<div><label class="field" for="voz-fonte">Quem fala</label><input id="voz-fonte" value="Lia" required></div>
+<div><label class="field" for="voz-ouvinte">Com quem</label><input id="voz-ouvinte" value="Rui" required></div>
+</div>
+<label class="field" for="molde-voz">Fala de partida</label><select id="molde-voz"></select>
+<div class="pares"><div><label class="field" for="quando-voz">Quando se conta</label><select id="quando-voz"><option value="depois">Dois dias depois</option><option value="agora">No momento da fala</option></select></div>
+<div><label class="field" for="onde-voz">De onde se conta</label><select id="onde-voz"><option value="longe">De outro lugar</option><option value="perto">Do mesmo lugar</option></select></div></div>
+<label class="field" for="posicao-voz">Atribuição no direto</label><select id="posicao-voz"><option value="antes">Antes da fala</option><option value="depois">Depois da fala</option><option value="meio">Intercalada após um vocativo</option><option value="omitir">Omitida neste turno</option></select>
+<label id="validade-voz" class="escolha"><input type="checkbox" id="ainda-voz"> O narrador confirma que o estado ainda perdura.</label>
+<button class="primary actions">Comparar as três vozes</button>
+</form>
+<div id="cenas-comparadas" class="result" aria-live="polite"></div>
+</details>
+<div id="resultado" class="result" aria-live="polite"></div>
+</div>
+<aside class="aside"><span class="eyebrow">À margem</span><h2 id="margem-titulo"></h2><p id="margem-texto"></p><blockquote id="margem-exemplo"></blockquote><small id="margem-fonte"></small></aside>
+</div>
+<section id="guia" class="guide" tabindex="-1"><h2>Guia de leitura</h2><p class="hint">Othon M. Garcia, <i>Comunicação em prosa moderna</i>, recortes sobre estrutura, estilo e discurso. As seções 1.x remetem ao primeiro PDF, 2.x ao segundo e 3.x–4.0 ao PDF Discurso. A paginação recomeça em cada arquivo. Os exemplos da oficina são originais.</p></section>
+</main>
+<script>
+'use strict';
+const guiaDiscurso=[
+ ['A cena e o relato','§ 3.1 · pp. 1–3','No direto, quem lê ouve as palavras atribuídas à personagem. No indireto, o narrador incorpora a informação à sua frase. Compare “Rui perguntou: — Ela voltou?” com “Rui perguntou se ela tinha voltado”. Em perguntas abertas, conserve o que se investiga: quem, onde, quando ou por quê.'],
+ ['O que faz quem fala','§ 3.2 · pp. 3–5','Dizer, perguntar, responder, contestar, concordar, exclamar, pedir, exortar e ordenar são atos distintos. “Guarde a carta” pode ser conselho, pedido ou ordem. O contexto dá fundamento à escolha. Um suspiro acrescenta um gesto ou uma reação.'],
+ ['Turnos e identificação','§ 3.3 · pp. 5–7','Numa troca breve entre interlocutores já conhecidos, o travessão e o novo parágrafo podem sustentar a alternância. Ao entrar outra personagem, teste se o leitor ainda consegue atribuir cada fala.'],
+ ['Pessoa, tempo e lugar','§ 3.4 · pp. 7–11','Antes de trocar um tempo verbal, situe o fato em relação à fala e ao relato. Se o narrador confirma que um estado perdura, o presente pode continuar. Confira também a quem pertencem “eu”, “aqui”, “amanhã” e “seu”.'],
+ ['Posição da atribuição','§ 3.5 · pp. 11–14','A identificação anteposta prepara a escuta. Depois da fala, permite ouvir antes de identificar a fonte. No meio, uma indicação do narrador cria uma pausa. Experimente inseri-la depois de um vocativo.'],
+ ['Pontuação do diálogo','§ 3.6 · pp. 14–16','Em “— Voltou? — perguntou Lia”, o ponto de interrogação pertence à personagem. Em “Lia perguntou se Rui tinha voltado”, a frase inteira relata um acontecimento. Marque quem retoma a palavra depois de uma intercalação.'],
+ ['Indireto livre e pensamento citado','§ 4.0 · pp. 17–22','A narração pode acolher a entoação ou o vocabulário de uma personagem. Em “Lia olhou o cais vazio. Onde estaria a bendita barca?”, a cena ajuda a atribuir a pergunta e a impaciência a Lia. Um pensamento explicitamente citado, como “Lia pensou: ‘Perdi a barca!’”, tem outra moldura.']
+];
+const amostrasDiscurso=[
+ 'Lia perguntou a Rui: — Onde está o meu bilhete?\n— Na janela — respondeu Rui.',
+ 'Lia disse que voltaria no dia seguinte. O cais estava vazio. Ora, onde estaria a bendita barca?',
+ '— Você vem?\n— Vou.\n— Hoje?\n— Agora.',
+ 'Lia pensou: “Meu bilhete ficou aqui!” Depois perguntou a Rui se ele tinha visto o envelope.',
+ 'Lia olhou para Rui. Ele disse que tinha guardado seu bilhete.'
+];
+let indiceDiscurso=0;
+const rascunhosDiscurso=new Map();
+// Formas frequentes para leitura local. A presença de um verbo isolado não determina um ato de fala.
+const familiasFala={
+ 'dizer':'disse|dissemos|disseram|dizia|digo|diz|dizem|contou|conta|afirmou|afirma|declarou|declarava',
+ 'perguntar':'perguntou|perguntei|perguntaram|pergunta|perguntava|quis saber|quer saber|indagou|indaga|interrogou',
+ 'responder':'respondeu|respondi|responderam|responde|respondia|replicou|retrucou',
+ 'contestar':'contestou|objeta|objetou|negou|nega',
+ 'concordar':'concordou|concorda|assentiu|anuiu',
+ 'exclamar':'exclamou|exclama|gritou|bradou',
+ 'pedir':'pediu|pedi|pediram|pede|pedia|rogou|solicitou',
+ 'exortar':'aconselhou|aconselha|exortou|encorajou',
+ 'ordenar':'ordenou|ordena|mandou|determinou',
+ 'pensar':'pensou|pensei|pensava|pensa|imaginou'
+};
+const atosPorForma=new Map(Object.entries(familiasFala).flatMap(([ato,formas])=>formas.split('|').map(f=>[f,ato])));
+const formaElocucao='(?<![\\p{L}\\p{M}-])('+[...atosPorForma.keys()].join('|')+')(?![\\p{L}\\p{M}])';
+const expElocucao=new RegExp(formaElocucao,'giu');
+const entradaDeFala=/^[ \t]*[—–]\s*|:[ \t]*[—–]\s*|(?<=[.!?…])[ \t]+[—–]\s*/gu;
+const termosReferencia=/(?<![\p{L}-])(?:eu|você|vocês|meu|minha|meus|minhas|teu|tua|seu|sua|seus|suas|aqui|lá|agora|hoje|ontem|amanhã|este|esta|isto|naquele dia|no dia seguinte)(?![\p{L}-])/giu;
+function lerVozes(texto){
+ const achados=[];
+ function pista(linha,titulo,trecho,leitura,secao,forma){achados.push({linha,titulo,trecho,leitura,secao,forma});}
+ let turnos=0,primeiroTurno=0;
+ for(const [indice,linha] of texto.split(/\r?\n/u).entries()){
+  const n=indice+1;
+  if(!linha.trim())continue;
+  const protegidos=[];
+  function delimitar(de,ate){protegidos.push([de,ate]);}
+  function interior(i){return protegidos.some(([de,ate])=>de<=i&&i<ate);}
+  const citacoes=linha.matchAll(/“[^”\n]+”|«[^»\n]+»|"[^"\n]+"|‘[^’\n]+’/gu);
+  for(const c of citacoes){
+   delimitar(c.index,c.index+c[0].length);
+   pista(n,'Trecho entre aspas',c[0],'Quem assume estas palavras? Examine a introdução para distinguir fala, pensamento citado e expressão mencionada.',0);
+  }
+  for(const m of linha.matchAll(entradaDeFala)){
+   if(interior(m.index))continue;
+   const de=m.index+m[0].length;
+   const resto=linha.slice(de);
+   // Depois de “?”, o travessão tanto pode devolver a palavra ao narrador como abrir nova fala.
+   const aposPonto=m.index>0 && /[.!?…]/u.test(linha[m.index-1]);
+   if(aposPonto && (interior(de)||new RegExp('^'+formaElocucao,'iu').test(resto)))continue;
+   const mudanca=/\s+[—–](?=\s|$)/u.exec(resto);
+   const incisoVirgula=new RegExp(',\\s*'+formaElocucao,'iu').exec(resto);
+   const trecho=resto.slice(0,Math.min(mudanca?.index??resto.length,incisoVirgula?.index??resto.length)).trim();
+   if(!trecho)continue;
+   delimitar(de,de+trecho.length);
+   if(turnos++===0)primeiroTurno=n;
+   pista(n,'Entrada de fala',trecho,'O travessão abre uma fala. Confira quem tem a palavra e onde o narrador volta a intervir.',5,'direto');
+   // Quando o inciso termina, a voz da personagem pode prosseguir no mesmo parágrafo.
+   if(mudanca){
+    const apos=resto.slice(mudanca.index+mudanca[0].length);
+    const retomada=/\s+[—–]\s*(\S.*)/u.exec(apos);
+    if(retomada && new RegExp(formaElocucao,'iu').test(apos.slice(0,retomada.index))){
+     const fim=de+resto.length;
+     delimitar(fim-retomada[1].length,fim);
+     pista(n,'Retomada da fala',retomada[1],'O segundo travessão devolve a palavra à personagem depois da indicação do narrador.',5);
+    }
+   }
+  }
+  let atribuicao=false;
+  for(const v of linha.matchAll(expElocucao)){
+   if(interior(v.index))continue;
+   const ato=atosPorForma.get(v[0].toLocaleLowerCase('pt-BR'));
+   const frente=linha.slice(v.index+v[0].length);
+   // Respeite o limite do período. Admita um clítico e um destinatário curto antes do conector.
+   const lig=/^(?:-(?:me|te|lhe|lhes|nos|se))?(?:\s+(?:a|à|ao|para)\s+(?:[\p{L}-]+\s+){0,2}?[\p{L}-]+)?\s+(por que|o que|como|onde|quando|quem|qual|quanto|se|que)(?![\p{L}-])/iu.exec(frente);
+   if(lig){
+    const elo=lig[1].toLowerCase();
+    if(elo!=='que'&&ato!=='perguntar')continue;
+    const leitura=elo==='se'?'A pergunta admite sim ou não. O relato conserva essa alternativa com “se”.':elo==='que'?'O conteúdo se integra à oração do narrador por “que”. Confira quem assume a afirmação, a ordem ou o pensamento.':'A palavra interrogativa conserva o que a personagem queria saber.';
+    pista(n,'Relato '+(ato==='pensar'?'de pensamento':'indireto'),v[0]+lig[0],leitura,0,'indireto');atribuicao=true;
+   }else{
+    const antes=linha.slice(0,v.index);
+    const introduz=/^(?:-(?:me|lhe|se))?(?:\s+[^.!?:—“”"]{1,42})?\s*:/u.test(frente);
+    const inciso=/(?:[—–,”»"]|\?)\s*$/u.test(antes.trimEnd());
+    if(!introduz&&!inciso)continue;
+    if(ato==='pensar'&&introduz){
+     const conteudo=frente.slice(frente.indexOf(':')+1).trim();
+     if(conteudo)delimitar(linha.length-conteudo.length,linha.length);
+    }
+    const leitura=ato==='pensar'?'O narrador atribui explicitamente o pensamento. Se as palavras reproduzem o que a personagem diria a si mesma, leia o trecho como monólogo direto.':'O verbo pode identificar a fonte e indicar o ato de '+ato+'. Leia a passagem sem a atribuição e confira se ainda sabe quem fala.';
+    pista(n,ato==='pensar'?'Pensamento atribuído':'Verbo de elocução',v[0],leitura,ato==='pensar'?6:1,'atribuição');
+    atribuicao=true;
+   }
+  }
+  const reacao=/(?<![\p{L}-])(?:suspirou|gemeu|lamentou-se|queixou-se)(?![\p{L}-])/giu;
+  for(const r of linha.matchAll(reacao)){
+   if(!interior(r.index))pista(n,'Reação da personagem',r[0],'O verbo pode sugerir estado de espírito. Se houver uma fala próxima, experimente ler o gesto antes dela e depois dela.',1);
+  }
+  // Trabalhe por segmento, pois uma linha pode conter relato, citação e uma reação livre.
+  for(const m of linha.matchAll(/[^.!?…]+[.!?…]*|[!?…]+/gu)){
+   const inicio=m.index+m[0].search(/\S/u);
+   const segmento=m[0].trim();
+   if(!segmento||interior(inicio)||protegidos.some(([de,ate])=>m.index<ate && de<m.index+m[0].length))continue;
+   if(new RegExp(formaElocucao,'iu').test(segmento))continue;
+   if(/[!?…]|,\s*sim\.?$|(?<!\p{L})(?:ora|afinal|talvez|provavelmente|bendit[oa]|felizmente)(?!\p{L})/iu.test(segmento)){
+    pista(n,'De quem é a entoação?',segmento,'Releia o que vem antes. Há uma personagem para quem essa dúvida ou avaliação faz sentido? O narrador também poderia formulá-la. Teste as duas atribuições antes de escolher a leitura em indireto livre.',6);
+   }
+  }
+  const referencias=[...new Set([...linha.matchAll(termosReferencia)].map(x=>x[0]))];
+  if(atribuicao && referencias.some(t=>/^s(?:eu|ua)s?$/iu.test(t))){
+   pista(n,'Posse a esclarecer',referencias.filter(t=>/^s(?:eu|ua)s?$/iu.test(t)).join(' · '),'De quem é o objeto? Se dois participantes puderem ser o referente, substitua o possessivo por “de” e o nome da pessoa pretendida.',3);
+  }
+  if(referencias.length&&(atribuicao||protegidos.length)){
+   pista(n,'Ponto de referência',referencias.join(' · '),'Fixe quem fala, a quem, em que dia e em que lugar. Se houver posse, experimente nomear o dono. Só desloque a referência se a cena o justificar.',3);
+  }
+ }
+ if(turnos>=2)pista(primeiroTurno,'Alternância de turnos',turnos+' entradas com travessão','Leia o diálogo omitindo uma identificação de cada vez. Em qual turno passa a ser preciso nomear alguém?',2);
+ return achados;
+}
+function painelVozes(texto,achados=lerVozes(texto)){
+ const bloco=el('div',undefined,'observacoes');
+ if(!achados.length){bloco.append(el('p','O trecho não traz uma marca explícita reconhecida pela oficina. Procure uma palavra que só a personagem usaria e leia também a frase anterior.','hint'));return bloco;}
+ for(const a of achados){
+  const d=el('details'),sum=el('summary','L'+a.linha+' · '+a.titulo);
+  d.append(sum,el('blockquote',a.trecho,'citacao'),el('p',a.leitura),el('small','PDF Discurso · '+guiaDiscurso[a.secao][1]));
+  bloco.append(d);
+ }
+ bloco.firstElementChild.open=true;return bloco;
+}
+function discurso(s){
+ const r=$('resultado');r.append(el('h2','Vozes no trecho'),el('p','Abra uma pista para examinar as palavras e sua possível atribuição. L indica a linha do texto.','hint'),painelVozes(s));
+ const lab=el('section',undefined,'item');
+ const label=el('label','Reescreva com outra voz','field');label.htmlFor='versao-voz';
+ const edit=el('textarea');edit.id=label.htmlFor;edit.value=rascunhosDiscurso.get(s)??s;
+ const retorno=el('div');retorno.setAttribute('aria-live','polite');
+ edit.oninput=()=>{rascunhosDiscurso.set(s,edit.value);retorno.replaceChildren();};
+ const conferir=novoBotao('Ler as vozes da reescrita',()=>{
+  retorno.replaceChildren();
+  if(!words(edit.value).length){retorno.append(el('p','Escreva um trecho para reler.'));return;}
+  if(edit.value.trim()===s){retorno.append(el('p','A reescrita coincide com o original. Experimente mudar quem formula a pergunta ou onde entra a atribuição.'));return;}
+  retorno.append(el('h3','Leitura da reescrita'),painelVozes(edit.value));
+ });
+ lab.append(label,edit,el('p','Conserve a situação e teste outra maneira de entregar a fala ao leitor. Compare com o original acima.','hint editnote'),conferir,retorno);
+ r.append(lab);
+}
+// Cada molde mantém definidos o fato, o ato de fala e os participantes.
+const moldesDiscurso={
+ plano:{
+  nome:'Plano · Voltarei aqui amanhã.', fala:'Voltarei aqui amanhã.',ato:['diz','disse'],
+  relato:c=>'que '+(c.agora?'voltará':'voltaria')+' '+c.lugar+' '+c.diaFuturo,
+  livre:c=>(c.agora?'Voltará':'Voltaria')+' '+c.lugar+' amanhã, ora se '+(c.agora?'voltará':'voltaria')+'!',
+  nota:'No relato, o dia se mede a partir da fala. No livre, “amanhã” recupera a perspectiva da personagem e a repetição acrescenta insistência.'
+ },
+ estado:{
+  nome:'Estado · Estou com o bilhete.',fala:'Estou com o bilhete.',ato:['diz','disse'],
+  relato:c=>'que '+(c.agora||c.perdura?'está':'estava')+' com o bilhete',
+  livre:c=>(c.agora?'Está':'Estava')+' com o bilhete, sim.',
+  nota:'O imperfeito situa o estado no momento da fala. Manter o presente num relato posterior compromete o narrador com a validade atual da informação. “Sim” dá à versão livre um tom de reafirmação.'
+ },
+ anterior:{
+  nome:'Ação anterior · Guardei o bilhete ontem.',fala:'Guardei o bilhete ontem.',ato:['conta','contou'],
+  relato:c=>'que '+(c.agora?'guardou o bilhete ontem':'tinha guardado o bilhete na véspera'),
+  livre:c=>(c.agora?'Guardou':'Tinha guardado')+' o bilhete ontem, sim.',
+  nota:'A locução “tinha guardado” marca a ação anterior ao relato passado. Na versão livre, “ontem” ainda se orienta pelo dia vivido pela personagem.'
+ },
+ fechada:{
+  nome:'Pergunta de sim ou não · Você está com o bilhete?',fala:'Você está com o bilhete?',ato:['pergunta','perguntou'],
+  relato:c=>'se '+c.ouvinte+(c.agora?' está':' estava')+' com o bilhete',
+  livre:c=>'Será que '+c.ouvinte+(c.agora?' está':' estava')+' com o bilhete?',
+  nota:'“Se” introduz a alternativa. O nome no relato recupera o destinatário de “você”. No livre, a pergunta passa a soar como uma inquietação da personagem.'
+ },
+ aberta:{
+  nome:'Pergunta aberta · Onde está o meu bilhete?',fala:'Onde está o meu bilhete?',ato:['pergunta','perguntou'],
+  relato:c=>'onde '+(c.agora?'está':'estava')+' o bilhete de '+c.fonte,
+  livre:c=>'Onde '+(c.agora?'estará':'estaria')+' o bendito bilhete?',
+  nota:'“Onde” continua a indicar a informação procurada. Nomear a pessoa resolve a posse. No livre, “bendito” acrescenta impaciência, uma escolha expressiva da nova versão.'
+ },
+ pedido:{
+  nome:'Pedido · Guarde o bilhete.',fala:'Guarde o bilhete.',ato:['pede','pediu'],
+  relato:c=>'que '+(c.agora?'guarde':'guardasse')+' o bilhete',
+  livre:c=>'Se ao menos '+c.ouvinte+' guardasse o bilhete!',
+  nota:'O pedido relatado emprega o subjuntivo. Na versão livre ouve-se o desejo de quem pede. O contexto precisaria indicar se o pedido chegou a ser pronunciado.'
+ },
+ ordem:{
+  nome:'Ordem · Guarde o bilhete.',fala:'Guarde o bilhete.',ato:['ordena','ordenou'],
+  relato:c=>'que '+(c.agora?'guarde':'guardasse')+' o bilhete',
+  livre:c=>'Que '+c.ouvinte+' '+(c.agora?'guarde':'guardasse')+' o bilhete. Já!',
+  nota:'O mesmo imperativo admite outra força. “Ordenou” atribui autoridade à fala. A versão livre põe urgência na voz da personagem.'
+ }
+};
+function prepararMoldesDiscurso(){
+ const select=$('molde-voz'),form=$('cena-discurso'),destino=$('cenas-comparadas');
+ for(const [chave,m] of Object.entries(moldesDiscurso)){
+  const o=el('option',m.nome);o.value=chave;select.append(o);
+ }
+ function atualizar(){
+  $('validade-voz').hidden=select.value!=='estado'||$('quando-voz').value==='agora';
+  $('onde-voz').disabled=select.value!=='plano';
+  destino.replaceChildren();
+ }
+ form.oninput=atualizar;
+ form.onchange=atualizar;
+ atualizar();
+ form.onsubmit=e=>{
+  e.preventDefault();destino.replaceChildren();
+  const fonte=$('voz-fonte').value.trim(),ouvinte=$('voz-ouvinte').value.trim();
+  if(!words(fonte).length||!words(ouvinte).length||fonte.toLocaleLowerCase('pt-BR')===ouvinte.toLocaleLowerCase('pt-BR')){
+   destino.append(el('p','Identifique duas personagens distintas para esta cena.'));return;
+  }
+  const agora=$('quando-voz').value==='agora',m=moldesDiscurso[select.value];
+  const ctx={fonte,ouvinte,agora,perdura:$('ainda-voz').checked,lugar:$('onde-voz').value==='perto'?'aqui':'lá',diaFuturo:agora?'amanhã':'no dia seguinte'};
+  const verbo=m.ato[agora?0:1],intro=fonte+' '+verbo+' a '+ouvinte;
+  const pos=$('posicao-voz').value;
+  let direto='— '+m.fala;
+  if(pos==='antes')direto=intro+':\n'+direto;
+  if(pos==='depois')direto=direto.replace(/\.$/u,'')+' — '+verbo+' '+fonte+' a '+ouvinte+'.';
+  if(pos==='meio')direto='— '+ouvinte+' — '+verbo+' '+fonte+' —, '+m.fala[0].toLocaleLowerCase('pt-BR')+m.fala.slice(1);
+  const indireto=intro+' '+m.relato(ctx)+'.';
+  const livre=fonte+(agora?' olha':' olhou')+' para '+ouvinte+'. '+m.livre(ctx);
+  const notasDireto={
+   antes:'O nome de quem fala chega antes da voz. Os dois-pontos abrem a fala.',
+   depois:'O leitor ouve a personagem antes de encontrar a atribuição.',
+   meio:'O vocativo torna explícito o destinatário. A indicação do narrador ocupa a pausa que o separa da oração.',
+   omitir:'Esta fala supõe que o turno já identifica a personagem. Teste a leitura num diálogo com mais de duas pessoas.'
+  };
+  for(const [titulo,frase,nota] of [
+   ['Discurso direto',direto,notasDireto[pos]],
+   ['Discurso indireto',indireto,'O narrador identifica os participantes e incorpora o conteúdo ao relato.'],
+   ['Discurso indireto livre',livre,'O olhar situa a perspectiva. A frase seguinte experimenta a entoação da personagem.']
+  ]){
+   const box=el('section',undefined,'item');
+   box.append(el('h3',titulo),el('p',frase,'sample out'),el('p',nota,'hint editnote'),novoBotao('Examinar este trecho',()=>{$('laboratorio-discurso').open=false;usar(frase,'discurso');}));
+   destino.append(box);
+  }
+  destino.append(el('p',m.nota,'fio'));
+ };
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function el(tag,text,cls) {
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+}
+const guia=[
+ ['Frase, oração e situação','§§ 1.1–1.3 · pp. 5–15','Uma frase pode cumprir seu propósito com uma única palavra. Em “Chaves!”, quem procura a chave pode anunciar uma descoberta ou fazer um pedido. Recupere a situação antes de completar o enunciado.'],
+ ['Encadeamento e hierarquia','§§ 1.4.1–1.4.4 · pp. 15–23','A coordenação põe as orações no mesmo plano sintático. A sequência ou o contexto podem sugerir uma relação de tempo, causa ou contraste. “O sinal abriu e o ônibus partiu” convida a testar uma leitura temporal.'],
+ ['Paralelismo','§ 1.4.5 · pp. 23–34','Compare a forma, o sentido e o ritmo dos termos de uma série. Em “Quero ouvir a rua, atravessar a praça e alcançar o cais”, os três infinitivos sustentam o movimento. Uma ruptura deliberada também pode produzir um efeito expressivo.'],
+ ['Ponto de vista e posição','§§ 1.5.1–1.5.3 · pp. 34–47','Escolha o fato que o leitor deve reter. Começar pela circunstância pode criar expectativa até a oração principal. Começar pelo núcleo permite apreender a notícia logo na abertura. Leia as duas ordens em voz alta.'],
+ ['Relações de sentido','§§ 1.6.3–1.6.7 · pp. 50–79','Distinga motivo, resultado, intenção, tempo, condição e concessão. Em “Ela abriu a janela para ouvir a praça”, ouvir é o propósito. Em “Ela abriu a janela e ouviu a praça”, a frase apresenta a escuta como fato.'],
+ ['Comparação e imagem','§ 1.6.8 · pp. 79–98','Uma comparação aproxima dois elementos por um traço reconhecível. Em “A fila dobrava a esquina como um rio estreito”, a curva dá corpo à imagem. Pergunte qual traço sustenta a aproximação e se ele serve à cena.']
+];
+const conceitosEstilo = {
+ arrastao: ['Frase de arrastão','§ 2.2 · pp. 1–3','Um relato pode avançar por acréscimos. Experimente esclarecer a relação entre dois passos e observe se a voz de quem conta ainda se ouve.'],
+ cortes: ['Frase entrecortada','§ 2.3 · pp. 3–7','As paradas podem isolar percepções, acelerar ações ou prolongar a espera. Leia “A chave girou. Um estalo. Ninguém entrou.” e escute a pausa final.'],
+ ladainha: ['Frase de ladainha','§ 2.4 · pp. 7–10','O retorno de “e” pode dar impulso ou produzir monotonia. Leia uma passagem com todas as repetições e depois experimente retirar apenas uma.'],
+ labirinto: ['Frase labiríntica','§ 2.5 · pp. 10–13','Quando várias dependências interrompem uma oração, o leitor pode perder o fio. Reúna mentalmente as palavras que ficam de um lado e do outro do encaixe.'],
+ fragmento: ['Frase fragmentária','§ 2.6 · pp. 13–17','Um ponto pode isolar uma ideia que depende da anterior. Em “Ela ainda esperava. Embora já fosse noite.”, a pausa dá à ressalva um tempo próprio.'],
+ fluxo: ['Fluxo de consciência','§ 2.7 · pp. 17–23','Escolha uma percepção da personagem. Deixe uma palavra puxar uma lembrança e faça a lembrança desembocar numa pergunta. Depois marque onde o leitor consegue acompanhar a associação.'],
+ aparte: ['Frases parentéticas','§ 2.8 · pp. 23–26','Um aparte pode introduzir dúvida, correção ou uma segunda voz. Leia “Ela chega hoje (pelo menos foi o que ouvi)” com e sem o comentário. O grau de certeza muda.']
+};
+const amostrasEstilo = [
+ 'A chave girou. Um estalo. Ninguém entrou. Lia esperou no corredor (a luz já tinha apagado) até ouvir passos na escada.',
+ 'Abri a janela e aí ouvi a banda e depois corri para a rua. E a rua cantava. E a praça cantava. E até a varanda parecia cantar.',
+ 'Lia continuou na plataforma. Embora o último trem já tivesse partido.',
+ 'O bilhete que Lia encontrou na caixa, quando abriu a gaveta que o avô guardava sob a mesa, dizia que o barco voltaria para buscar as redes antes de a maré cobrir a faixa de areia.'
+];
+const draftsEstilo = new Map();
+let exemploEstilo = 0;
+const separador = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('pt-BR',{granularity:'sentence'}) : null;
+
+function periodosEstilo(texto) {
+ const linhas=[];
+ // Quebras de parágrafo delimitam as sequências. Una abreviaturas de tratamento ao nome.
+ for(const [grupo,paragrafo] of texto.split(/\n\s*\n/u).entries()){
+  const partes=separador ? [...separador.segment(paragrafo)].map(p=>p.segment)
+   : paragrafo.split(/(?<=[.!?])\s+/u);
+  let pendente='';
+  for(const parte of partes){
+   const frase=(pendente+parte).trim();
+   if(/(?:^|\s)(?:Dr|Dra|Sr|Sra|Prof|Profa|Eng|Av|D)\.$/iu.test(frase)){
+    pendente=frase+' ';continue;
+   }
+   pendente='';
+   const n=words(frase).length;
+   if(n)linhas.push({frase,n,grupo});
+  }
+  if(pendente)linhas.push({frase:pendente.trim(),n:words(pendente).length,grupo});
+ }
+ return linhas;
+}
+
+function localizarAparte(s) {
+ // Extraia uma inserção completa. Travessão inicial de diálogo tem outra função.
+ const parenteses=/\((?:[^()\n]|\([^()\n]*\))*\)/u.exec(s);
+ const travessoes=/[^\s—]\s+(—\s*[^—\n]+?\s*—)(?=[\s,.;:!?]|$)/u.exec(s);
+ const marcado=parenteses?.[0]||travessoes?.[1];
+ if(!marcado)return null;
+ const fio=s.replace(marcado,'').replace(/\s+([,.;:!?])/gu,'$1').replace(/[ \t]+/gu,' ').trim();
+ return words(fio).length ? {marcado,fio} : null;
+}
+function lerEstilo(linhas) {
+ const notas=[];
+ function anotar(tipo,de,ate,pista,ensaio,fio) {notas.push({tipo,de,ate,pista,ensaio,fio});}
+ // Critérios editoriais da oficina. As contagens apenas selecionam passagens para reler.
+ let curtas=0,aberturas=0;
+ linhas.forEach(({frase,n,grupo},i)=>{
+  const anterior=linhas[i-1],proxima=linhas[i+1];
+  if(anterior?.grupo!==grupo){curtas=0;aberturas=0;}
+  curtas=n<=6 ? curtas+1 : 0;
+  aberturas=/^[“"'«—\s]*e\s/iu.test(frase) ? aberturas+1 : 0;
+  if(curtas>=3 && (proxima?.grupo!==grupo||proxima.n>6)){
+   anotar('cortes',i-curtas+1,i,curtas+' segmentos seguidos têm até seis palavras cada.','Junte dois deles na reescrita. Em qual versão o silêncio entre as ações dura mais?');
+  }
+  if(aberturas>=3 && (proxima?.grupo!==grupo||!/^[“"'«—\s]*e\s/iu.test(proxima.frase))){
+   anotar('ladainha',i-aberturas+1,i,'“E” abre '+aberturas+' segmentos seguidos.','Retire uma das entradas e leia em voz alta. A repetição embala o trecho ou encobre a passagem decisiva?');
+  }
+  const liga=(frase.match(/(?<![\p{L}-])(?:e|aí|daí|depois|então)(?![\p{L}-])/giu)||[]);
+  const es=liga.filter(x=>x.toLowerCase()==='e').length;
+  if(liga.length>=3 && liga.length>es && new Set(liga.map(x=>x.toLowerCase())).size>=2){
+   anotar('arrastao',i,i,'Marcas de encadeamento na ordem de leitura: '+liga.join(' · ')+'.','Escolha uma passagem entre acontecimentos. Teste um ponto ou explicite a relação que o contexto sustenta.');
+  }else if(es>=3){
+   anotar('ladainha',i,i,'A ligação “e” aparece '+es+' vezes neste segmento.','Confira se ela enumera objetos ou encadeia ações. Se houver uma cadência deliberada, experimente mantê-la.');
+  }
+  const apoios=frase.match(/(?<![\p{L}-])(?:que|quando|embora|porque|enquanto|cujo|cuja)(?![\p{L}-])/giu)||[];
+  const pausas=frase.match(/[,;()—]/gu)||[];
+  if(n>=30 && apoios.length>=2 && pausas.length>=2){
+   anotar('labirinto',i,i,n+' palavras, '+pausas.length+' marcas de pausa ou intercalação e as ligações “'+apoios.join(' · ')+'”.','Encontre o sujeito e o verbo que sustentam a notícia. Leia-os juntos e experimente deslocar apenas um encaixe.');
+  }
+  const dependente=frase.match(/^[“«"]?(embora|porque|ainda que|mesmo que|apesar de)\s/iu);
+  if(anterior?.grupo===grupo && dependente && !/[,;:—?]/u.test(frase) && !/\?[”»"']?$/u.test(anterior.frase)){
+   anotar('fragmento',i-1,i,'Depois da pausa, “'+dependente[1]+'” abre um possível desdobramento do segmento anterior.','Reúna os dois segmentos em uma versão. Qual leitura dá à ressalva ou à explicação o destaque pretendido?');
+  }
+  const aparte=localizarAparte(frase);
+  if(aparte)anotar('aparte',i,i,'Trecho intercalado: '+aparte.marcado,'Leia o fio principal em voz alta. Ao devolver o aparte à frase, o que muda na voz, na informação ou no grau de certeza?',aparte.fio);
+ });
+ return notas;
+}
+function mapaRitmo(linhas,titulo,escala) {
+ const box=el('section',undefined,'ritmo');
+ box.append(el('h3',titulo));
+ const lista=el('ol',undefined,'faixas');
+ for(const [i,{frase,n}] of linhas.entries()){
+  const item=el('li'),det=el('details'),sum=el('summary');
+  const barra=el('span',undefined,'trilho'),tinta=el('span');
+  tinta.style.width=(100*n/escala)+'%';barra.setAttribute('aria-hidden','true');barra.append(tinta);
+  sum.append(el('span','P'+(i+1)),barra,el('span',n+(n===1?' palavra':' palavras')));
+  det.append(sum,el('p',frase,'out'));item.append(det);lista.append(item);
+ }
+ box.append(lista);return box;
+}
+function escalaRitmo(linhas){return linhas.reduce((max,l)=>Math.max(max,l.n),1);}
+function observacoesEstilo(linhas){
+ const area=el('section',undefined,'observacoes'),notas=lerEstilo(linhas);
+ area.append(el('h3','Passagens para reler'));
+ if(notas.length)area.append(el('p','As contagens são pistas escolhidas pela oficina. Leia cada passagem no contexto e decida que efeito quer conservar.','hint editnote'));
+ if(!notas.length)area.append(el('p','Nenhum dos padrões procurados se destacou. Abra um segmento no mapa e escolha onde quer que o leitor faça uma pausa.','hint'));
+ for(const {tipo,de,ate,pista,ensaio,fio} of notas){
+  const [nome,ref]=conceitosEstilo[tipo];
+  const det=el('details'),sum=el('summary','P'+(de+1)+(de===ate?'':'–P'+(ate+1))+' · '+nome);
+  const trecho=linhas.slice(de,ate+1).map(l=>l.frase).join(' ');
+  det.append(sum,el('blockquote',trecho,'citacao'),el('p',pista),el('p',ensaio));
+  if(fio)det.append(el('p','Leitura sem o aparte: '+fio,'fio'));
+  det.append(el('small','Segundo PDF · '+ref));area.append(det);
+ }
+ if(notas.length)area.querySelector('details').open=true;
+ return area;
+}
+function estilo(s){
+ const res=$('resultado'),linhas=periodosEstilo(s);
+ if(!linhas.length){res.append(el('p','Digite um trecho com palavras para observar a cadência.'));return;}
+ res.append(el('h2','Cadência do trecho'),el('p','Cada barra mostra a extensão de um segmento delimitado pela pontuação. Abra a linha para ler as palavras.','hint'));
+ res.append(mapaRitmo(linhas,'Original',escalaRitmo(linhas)),observacoesEstilo(linhas));
+ const lab=el('section',undefined,'item'),label=el('label','Experimente outra pontuação','field');
+ const edit=el('textarea');edit.id='ensaio';label.htmlFor=edit.id;edit.value=draftsEstilo.get(s)??s;
+ const comparacao=el('div'); comparacao.setAttribute('aria-live','polite');
+ const comparar=novoBotao('Comparar as versões',()=>{
+  comparacao.replaceChildren();
+  if(edit.value.trim()===s){comparacao.append(el('p','As versões são iguais. Altere uma pausa, um conectivo ou um aparte e compare de novo.'));return;}
+  const outras=periodosEstilo(edit.value);
+  if(!outras.length){comparacao.append(el('p','Escreva a reescrita antes de comparar.'));return;}
+  const escala=Math.max(escalaRitmo(linhas),escalaRitmo(outras));
+  const par=el('div',undefined,'comparacao');par.append(mapaRitmo(linhas,'Original',escala),mapaRitmo(outras,'Reescrita',escala));
+  comparacao.append(el('h3','Leitura comparada'),par,observacoesEstilo(outras));
+ });
+ edit.oninput=()=>{draftsEstilo.set(s,edit.value);comparacao.replaceChildren();};
+ lab.append(label,edit,el('p','Mude um recurso por vez. Os dois mapas usam a mesma escala para você enxergar onde a pausa mudou.','hint editnote'),comparar,comparacao);res.append(lab);
+}
+
+for(const [titulo,ref,nota] of [...guia,...Object.values(conceitosEstilo),...guiaDiscurso]){
+  const d=el('details'); d.append(el('summary',titulo),el('p',nota+' '+ref+'.')); $('guia').append(d);
+}
+const exemplos=[
+ 'Embora o vento virasse as páginas, Lia continuou a ler.',
+ 'A rua alagou e a feira mudou de lugar.',
+ 'O sino tocou porque a ponte abriu.',
+ 'Chaves!',
+ 'Ler a carta, dobrar o papel, guardar o segredo.',
+ 'A fila dobrava a esquina como um rio estreito.'
+];
+const margens={
+ discurso:['Quem ouve essa voz?','Quem poderia dizer estas palavras nesta cena? Procure o gesto que prepara a fala e a expressão que revela um ponto de vista.','Lia olhou para o gancho vazio. Onde estaria a bendita chave?','PDF Discurso · §§ 3.1 e 4.0 · pp. 1–3 e 17–22'],
+ estilo:['Onde respirar','Leia a mesma cena em dois ritmos. O ponto pode dar peso a um gesto que, no meio do período, passaria depressa.','O pássaro calou. A janela ainda tremia.','Segundo PDF · §§ 2.1–2.8 · pp. 1–26'],
+ analisar:['A ideia em relevo','Qual acontecimento você contaria a alguém que acabou de chegar? Procure onde ele aparece no período.','A praça já estava vazia quando o sino tocou.','§ 1.5.1 · Ponto de vista · pp. 34–38'],
+ revisar:['A ordem da notícia','Leia a primeira versão em voz alta. Na segunda, perceba em que momento se completa a informação que você quer destacar.','Quando o sino tocou, a praça já estava vazia.','§ 1.5.3 · Posição da oração principal · pp. 43–47'],
+ gerar:['Um fato, um propósito','Decida se a segunda ideia dá o motivo, indica uma meta ou situa o fato no tempo. Essa decisão orienta a escolha do conectivo.','A menina abriu o caderno para desenhar a praça.','§ 1.6 · Relações entre as ideias · pp. 48–79']
+};
+const modelos={
+ causa:['Causa','O que motivou o fato?','Use uma oração no indicativo, sem o conectivo.','a feira mudou de lugar','a rua alagou','porque','uma vez que'],
+ tempo:['Tempo','Quando aconteceu?','Use uma oração com o verbo no tempo adequado, sem “quando”.','a plateia se levantou','a cortina caiu','quando','quando'],
+ concessao:['Concessão','Que obstáculo persistia?','Use uma oração no subjuntivo, sem “embora”.','Lia continuou a ler','o vento virasse as páginas','embora','embora'],
+ condicao:['Condição','De que depende o fato?','Para uma hipótese futura, use o futuro do subjuntivo, como em “a chuva passar”.','a feira voltará à praça','a chuva passar','se','se'],
+ fim:['Finalidade','Com qual intenção?','Use um infinitivo cujo sujeito seja o agente da ideia principal.','Lia abriu a janela','ouvir os músicos','para','para']
+};
+for(const [key,[nome]] of Object.entries(modelos)){ const o=el('option',nome); o.value=key; $('relacao').append(o); }
+const pistas=[
+ ['Concessão','embora|ainda que|mesmo que|apesar de|se bem que','Que expectativa a outra ideia contraria?',4],
+ ['Causa ou explicação','porque|uma vez que|já que|visto que','O trecho indica o motivo do acontecimento ou justifica uma afirmação?',4],
+ ['Resultado','de modo que|de forma que|de sorte que|por isso','Qual fato aparece como efeito de outro?',4],
+ ['Conclusão','portanto|por conseguinte','Que conclusão o leitor é convidado a tirar?',4],
+ ['Finalidade','a fim de que|para que|com o objetivo de|a fim de','A ação visada chegou a acontecer ou ficou como intenção?',4],
+ ['Tempo','quando|enquanto|assim que|logo que|depois que|antes que','Qual fato situa o outro no tempo?',4],
+ ['Condição possível','se|caso|desde que','Cabe a paráfrase “na hipótese de”? Confira a função da expressão no contexto.',4],
+ ['Contraste','mas|porém|entretanto|contudo','Que expectativa se forma antes dessa passagem? Como muda depois dela?',1],
+ ['Adição ou encadeamento','e|nem','Os elementos têm a mesma função? A ordem sugere também sequência, oposição ou consequência?',1],
+ ['Comparação possível','como|tal qual|tal como','Quais elementos se aproximam e por qual traço? “Como” também admite leituras de causa e modo.',5]
+];
+const letters='[\\p{L}\\p{M}\\p{N}_-]';
+const regra=new RegExp('(?<!'+letters+')('+pistas.flatMap(p=>p[1].split('|')).sort((a,b)=>b.length-a.length).join('|')+')(?!'+letters+')','giu');
+const words=s=>s.match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[];
+function pistasDe(s){
+ const hits=[...s.matchAll(regra)].map(m=>({trecho:m[0],indice:m.index,regra:pistas.find(p=>p[1].split('|').includes(m[0].toLocaleLowerCase('pt-BR')))}));
+ // “Para” também introduz destinos e destinatários. Procure um possível infinitivo.
+ for(const m of s.matchAll(/\bpara\s+(?:não\s+)?[\p{L}]+(?:ar|er|ir)(?![\p{L}-])/giu)){
+  hits.push({trecho:m[0],indice:m.index,regra:['Finalidade possível','','A expressão indica o que alguém pretendia fazer? Confira quem realiza a ação.',4]});
+ }
+ return hits.sort((a,b)=>a.indice-b.indice);
+}
+function card(title,body,ref){
+ const node=el('section',undefined,'item'); node.append(el('h3',title),el('p',body));
+ if(ref)node.append(el('small',ref)); return node;
+}
+function inicio(s){return s.charAt(0).toLocaleUpperCase('pt-BR')+s.slice(1)}
+function interno(s){
+ // Conserve nomes próprios e siglas. Só normalize inícios de uso comum.
+ return s.replace(/^(?:A|O|As|Os|Uma|Um|Umas|Uns|Ela|Ele|Elas|Eles|Eu|Nós|Isso|Aquilo|Meu|Minha|Seu|Sua|Não|Nosso|Nossa|Quando|Embora|Se|Porque|Enquanto|Depois|Antes|Para|Uma vez que)(?=\s)/u,m=>m.toLocaleLowerCase('pt-BR'));
+}
+function novoBotao(label,acao){
+ const b=el('button',label,'secondary'); b.type='button'; b.addEventListener('click',acao);return b;
+}
+let mode='analisar',indice=0;
+function modo(next){
+ mode=next;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===next)));
+ $('ritmos-gerados').hidden=next!=='gerar';
+ $('laboratorio-discurso').hidden=next!=='discurso';
+ const trecho=next==='estilo'||next==='discurso';
+ document.querySelector('label[for="frase"]').textContent=trecho?'Trecho de trabalho':'Frase de trabalho';
+ $('frase').rows=trecho?4:2;
+ $('frase').placeholder=next==='discurso'?'Cole uma fala ou um trecho narrativo.':next==='estilo'?'Cole um parágrafo para observar seu ritmo.':'Escreva uma frase em português.';
+ $('entrada').hidden=next==='gerar';$('gerador').hidden=next!=='gerar';
+ $('executar').textContent=next==='revisar'?'Preparar revisão →':next==='estilo'?'Ler o estilo →':next==='discurso'?'Ler as vozes →':'Analisar frase →';
+ const dados=margens[next];
+ ['titulo','texto','exemplo','fonte'].forEach((k,i)=>$('margem-'+k).textContent=dados[i]);
+ $('resultado').replaceChildren();
+ if(next!=='gerar' && $('frase').value.trim()) executar();
+}
+function usar(s,next){$('frase').value=s;contar();modo(next);$('frase').focus()}
+function analisar(s){
+ const res=$('resultado');res.append(el('h2','Leitura da frase'));
+ const vozes=lerVozes(s);
+ if(vozes.some(a=>a.forma)){
+  res.append(painelVozes(s,vozes),novoBotao('Trabalhar o discurso →',()=>modo('discurso')),novoBotao('Revisar esta frase →',()=>modo('revisar')));
+  return;
+ }
+ const hits=pistasDe(s), seen=new Set();
+ for(const h of hits){
+  if(seen.has(h.regra[0]))continue;seen.add(h.regra[0]);
+  const n=card(h.regra[0],h.regra[2],guia[h.regra[3]][1]);
+  n.prepend(el('span','“'+h.trecho+'”','tag'));res.append(n);
+ }
+ if(!hits.length){
+  if(words(s).length<=3)res.append(card('Frase e situação','Quem diria “'+s+'”, a quem e em que circunstância? Verifique se o contexto já completa o sentido.',guia[0][1]));
+  else if(/[,;:]/.test(s))res.append(card('Pausas e encadeamento','Leia o trecho antes e depois da primeira pausa. Os segmentos enumeram elementos, contrapõem ideias ou deixam implícita uma explicação?',guia[1][1]));
+  else res.append(card('Núcleo da mensagem','Que palavra ou grupo de palavras traz a notícia? Observe o que se perde ao retirar o último termo de “'+s+'”.',guia[3][1]));
+ }
+ if(/,.*[,]|\bnão só\b|\btanto\b/iu.test(s))res.append(card('Paralelismo','Compare os termos da série ou da correlação. Eles seguem um desenho semelhante? Uma quebra da cadência produz algum efeito?',guia[2][1]));
+ const par=partes(s);
+ if(par)res.append(card('Distribuição do relevo','Nesta leitura, “'+par.principal+'” traz a ideia principal. A circunstância vem '+(par.antes?'na abertura e adia a notícia.':'depois dela e acrescenta contexto.'),guia[3][1]));
+ res.append(novoBotao('Revisar esta frase →',()=>modo('revisar')));
+}
+function partes(s){
+ // Inverta apenas duas unidades declarativas com fronteira reconhecível.
+ const m=s.trim().match(/^([^.!?;:“”"…]+)\.?$/u);
+ if(!m)return null;
+ const txt=m[1],h=pistasDe(txt);
+ if(h.length!==1||!['embora','quando','enquanto','porque','já que','uma vez que','se'].includes(h[0].trecho.toLowerCase()))return null;
+ const {indice:i,trecho}=h[0],con=trecho.toLowerCase(),caudas=txt.slice(i+trecho.length).trim();
+ if(i===0){
+  const p=caudas.split(/,\s*/u);
+  if(p.length===2&&p.every(x=>x.trim()))return {antes:true,con,circ:p[0].trim(),principal:p[1].trim()};
+ }else if(!txt.includes(',')||/^[^,]+,\s*$/.test(txt.slice(0,i))&&!caudas.includes(',')){
+  const principal=txt.slice(0,i).replace(/,\s*$/,'').trim();
+  // “Se” em posição interna também pode introduzir um complemento.
+  if(con!=='se'&&principal&&caudas&&!/\b(?:saber|sei|sabe|sabia|perguntou|explicou|disse|descobrir|lembro)\s*$/iu.test(principal))return {antes:false,con,circ:caudas,principal};
+ }
+ return null;
+}
+function inverter(p){
+ const c=interno(p.circ),n=interno(p.principal);
+ if(p.antes)return inicio(n)+(p.con==='embora'?', ':' ')+p.con+' '+c+'.';
+ return inicio(p.con==='porque'?'uma vez que':p.con)+' '+c+', '+n+'.';
+}
+const revisoes=new Map();
+function revisar(s){
+ const res=$('resultado');res.append(el('h2','Bancada de revisão'));
+ const marcasDeVoz=lerVozes(s).some(a=>a.forma);
+ const p=marcasDeVoz?null:partes(s);let proposta=s, nota;
+ if(marcasDeVoz){nota='Reconstrua a cena antes de reescrever. Confira quem disse o quê, se alguém ouviu a fala e a quem se referem os pronomes.';}
+ else if(p){proposta=inverter(p);nota='Experimente trocar a posição da circunstância. Qual ordem dá ao fato principal o relevo desejado?';}
+ else if(/\bcom o objetivo de\s+/iu.test(s)){proposta=s.replace(/\bcom o objetivo de\s+/iu,m=>m.startsWith('C')?'Para ':'para ');nota='A forma breve aproxima a finalidade do verbo. Confira se você quer manter a ênfase em “objetivo”.';}
+ else if(pistasDe(s).some(h=>h.trecho.toLowerCase()==='e'))nota='Escolha o fato que deve sobressair. Se a ligação com “e” sugere tempo, experimente “quando”. Se sugere um motivo, experimente “porque”.';
+ else if(/[,;]/.test(s))nota='Leia cada segmento entre pausas. Experimente aproximar os termos equivalentes e compare a cadência.';
+ else nota='Sublinhe mentalmente a palavra decisiva. Experimente mudar sua posição ou explicitar um referente que o leitor desconheça. Em frases breves, considere também o efeito de mantê-las como estão.';
+ const n=el('div',undefined,'item');n.append(el('p',nota));
+ const l=el('label',proposta===s?'Sua reescrita':'Reescrita sugerida · editável','field');l.htmlFor='reescrita';
+ const edit=el('textarea');edit.id='reescrita';edit.value=revisoes.get(s)??proposta;edit.required=true;
+ edit.oninput=()=>revisoes.set(s,edit.value);
+ n.append(l,edit,el('p','Compare com o original acima. Confira os fatos, a negação, o tempo verbal e o foco.','hint editnote'),novoBotao('Analisar a reescrita →',()=>{if(edit.reportValidity())usar(edit.value,'analisar')}));
+ if(marcasDeVoz)n.append(novoBotao('Trabalhar o discurso →',()=>modo('discurso')));
+ res.append(n);
+}
+function contar(){const n=words($('frase').value).length;$('contagem').textContent=n+' '+(n===1?'palavra':'palavras');}
+function executar(){
+ const s=$('frase').value.trim();$('resultado').replaceChildren();
+ if(!s){$('frase').focus();$('resultado').append(el('p','Escreva uma frase para começar.'));return;}
+ if(mode==='discurso')discurso(s);else if(mode==='estilo')estilo(s);else if(mode==='analisar')analisar(s);else revisar(s);
+}
+function campos(exemplo){
+ const m=modelos[$('relacao').value];$('apoio-label').textContent=m[1];$('orientacao').textContent=m[2];
+ $('nucleo').placeholder=m[3];$('apoio').placeholder=m[4];
+ if(exemplo){$('nucleo').value=m[3];$('apoio').value=m[4];}
+ $('resultado').replaceChildren();
+}
+function gerar(e){
+ e.preventDefault();
+ const r=$('resultado');r.replaceChildren();
+ const m=modelos[$('relacao').value];
+ const dados=['nucleo','apoio'].map(k=>$(k).value.trim().replace(/[.!?]+$/u,'').trim());
+ if(dados.some(x=>!words(x).length)){r.append(el('p','Escreva uma ideia em cada campo.'));return;}
+ const [n,c]=dados.map(interno), sep=$('relacao').value==='concessao'?', ':' ';
+ r.append(el('h2','Duas ordens possíveis'));
+ for(const [nome,frase,efeito] of [
+  ['Núcleo na abertura',inicio(n)+sep+m[5]+' '+c+'.','O fato principal chega primeiro.'],
+  ['Circunstância na abertura',inicio(m[6])+' '+c+', '+n+'.','A circunstância prepara a leitura do fato principal.']
+ ]){
+  const box=el('section',undefined,'item');box.append(el('span',nome,'tag'),el('p',frase,'sample out'),el('p',efeito,'hint editnote'),novoBotao('Levar à revisão →',()=>usar(frase,'revisar')));r.append(box);
+ }
+}
+const acoesCena=['acao1','acao2','acao3'].map($);
+$('exemplo-cena').onclick=()=>{acoesCena.forEach(c=>c.value=c.placeholder);$('resultado').replaceChildren();};
+$('cena').oninput=()=>$('resultado').replaceChildren();
+$('cena').onsubmit=e=>{
+ e.preventDefault();
+ const res=$('resultado');
+ res.replaceChildren();
+ const acoes=acoesCena.map(c=>interno(c.value.trim().replace(/\.$/u,'').trim()));
+ if(acoes.some(a=>!words(a).length||/[!?;…]/u.test(a))){
+  res.append(el('p','Use uma declaração em cada campo para comparar o efeito da pontuação.'));return;
+ }
+ const [a,b,c]=acoes;
+ const formas=[
+  ['Cortes','Cada ação ganha uma pausa própria.',acoes.map(x=>inicio(x)+'.').join(' ')],
+  ['Encadeamento','Uma só curva de voz leva ao último acontecimento.',inicio(a)+', '+b+' e '+c+'.'],
+  ['Ladainha','A mesma entrada retorna a cada passo.',acoes.map(x=>'E '+x+'.').join(' ')]
+ ];
+ res.append(el('h2','Uma cena, três cadências'));
+ for(const [titulo,efeito,frase] of formas){
+  const n=card(titulo,efeito);n.append(el('p',frase,'sample out'),novoBotao('Ler no modo Estilo →',()=>usar(frase,'estilo')));res.append(n);
+ }
+};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.mode)modo(b.dataset.mode)});
+$('executar').onclick=executar;$('frase').oninput=()=>{contar();$('resultado').replaceChildren()};
+$('exemplo').onclick=()=>{if(mode==='discurso'){usar(amostrasDiscurso[indiceDiscurso],mode);indiceDiscurso=(indiceDiscurso+1)%amostrasDiscurso.length;return;}if(mode==='estilo'){usar(amostrasEstilo[exemploEstilo],mode);exemploEstilo=(exemploEstilo+1)%amostrasEstilo.length;return;}indice=(indice+1)%exemplos.length;usar(exemplos[indice],mode)};
+$('relacao').onchange=()=>{
+ const eraExemplo=Object.values(modelos).some(m=>$('nucleo').value===m[3]&&$('apoio').value===m[4]);
+ campos(eraExemplo);
+};$('modelo').onclick=()=>campos(true);
+$('gerador').onsubmit=gerar;$('gerador').oninput=()=>$('resultado').replaceChildren();
+prepararMoldesDiscurso();
+$('frase').value=exemplos[0];campos(false);contar();modo('analisar');
+</script></body></html>
