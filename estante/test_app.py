@@ -7,9 +7,12 @@ import unittest
 from unittest.mock import patch
 from contextlib import closing
 from http.client import HTTPConnection
+from io import BytesIO
 from pathlib import Path
 
 from app import ESTANTES, servidor
+from leitor import primeira_pagina
+from test_leitor import criar_pdf
 
 
 class BibliotecaTest(unittest.TestCase):
@@ -38,7 +41,7 @@ class BibliotecaTest(unittest.TestCase):
     def request(self, method, path, data=None, status=200, **headers):
         con = HTTPConnection(*self.server.server_address, timeout=5)
         try:
-            con.request(method, path, body=json.dumps(data) if data is not None else None,
+            con.request(method, path, body=data if isinstance(data, bytes) else json.dumps(data) if data is not None else None,
                         headers={"Content-Type": "application/json", "X-Ex-Libris": "1", **headers})
             response = con.getresponse()
             raw = response.read()
@@ -46,6 +49,46 @@ class BibliotecaTest(unittest.TestCase):
             return json.loads(raw) if raw and "application/json" in response.headers["Content-Type"] else raw
         finally:
             con.close()
+
+    def test_capa_sobrevive_a_edicao_e_pode_ser_removida(self):
+        img = primeira_pagina(BytesIO(criar_pdf()))
+        salvo = self.request("POST", "/api/livros", {**self.ficha, "imagem": img}, 201)
+        self.assertTrue(salvo["capa"])
+        self.assertNotIn("imagem", salvo)
+        url = f"/api/livros/{salvo['id']}"
+        self.assertTrue(self.request("GET", url + "/capa").startswith(b"\xff\xd8"))
+        favorito = self.request("PUT", url, {**salvo, "favorito": False})
+        self.assertEqual(favorito["capa"], salvo["capa"])
+        self.request("PUT", url, {**salvo, "imagem": "data:text/html;base64,b2k="}, 400)
+        self.assertTrue(self.request("GET", url + "/capa"))
+        removido = self.request("PUT", url, {**salvo, "imagem": None})
+        self.assertIsNone(removido["capa"])
+        self.request("GET", url + "/capa", status=404)
+
+    def test_abrir_narrar_e_fechar_livro(self):
+        url = "/api/tts/config"
+        self.request("GET", url, status=403, **{"Host": "exemplo.test"})
+        self.request("GET", url, status=403, **{"X-Ex-Libris": "0"})
+        config = {"chave":"segredo-teste", "modelo":"teste/modelo", "voz":"Ana"}
+        retorno = self.request("PUT", url, config)
+        self.assertTrue(retorno["temChave"])
+        self.assertNotIn("chave", retorno)
+        self.assertNotIn("segredo-teste", json.dumps(self.request("GET", url)))
+        self.assertNotIn("segredo-teste", json.dumps(self.request("GET", "/api/acervo")))
+        livro = self.request("POST", "/api/livros", self.ficha, 201)
+        path = f"/api/livros/{livro['id']}/leitura"
+        self.request("POST", path, {}, 400)
+        pagina = self.request("POST", path, criar_pdf(), **{"Content-Type": "application/octet-stream"})
+        sessao = pagina["sessao"]
+        self.assertEqual(pagina["total"], 3)
+        self.request("GET", f"/api/leitura/{sessao}/2")
+        dados = {"sessao": sessao, "pagina": 2, "parte": 0}
+        with patch("narracao.requisitar", return_value=b"ID3-audio") as pedido:
+            self.assertEqual(self.request("POST", "/api/tts/narrar", dados), b"ID3-audio")
+            self.assertIn("Naquela tarde", pedido.call_args.args[1]["input"])
+            self.assertEqual(pedido.call_args.args[1]["model"], config["modelo"])
+        self.request("DELETE", f"/api/leitura/{sessao}")
+        self.request("POST", "/api/tts/narrar", dados, 400)
 
     def test_estantes(self):
         self.assertIn(b"Ex Libris", self.request("GET", "/"))

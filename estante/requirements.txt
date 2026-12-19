@@ -1,2 +1,4 @@
 # Leitura de PDF. O pip seleciona a série 6 no Python 3.9.
 pypdf>=6.21.4,<8
+# Renderização e extração do texto das páginas de PDF e EPUB.
+PyMuPDF>=1.26.5,<2

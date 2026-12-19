@@ -4,7 +4,7 @@ Biblioteca pessoal em português, feita com Python, SQLite, JavaScript e SVG. A 
 
 ## Como abrir
 
-Use Python 3.9 ou posterior com o módulo padrão SQLite e um navegador atualizado. A leitura de PDFs usa o pacote `pypdf`. O cadastro e a consulta ao acervo local funcionam sem internet. Para verificar links externos, o computador precisa de acesso à internet.
+Use Python 3.9 ou posterior com SQLite e um navegador atualizado. A extração de dados do PDF usa `pypdf`. O leitor de PDF e EPUB usa [PyMuPDF](https://pymupdf.readthedocs.io/), distribuído sob licença AGPL ou comercial. O acervo e a leitura de arquivos locais funcionam sem internet. A verificação de links e a narração via OpenRouter precisam de conexão.
 
 Abra um terminal na pasta que contém `app.py`. Na primeira execução, use os três comandos do seu sistema. Nas próximas vezes, basta o último.
 
@@ -25,6 +25,8 @@ py -m venv .venv
 ```
 
 Se o navegador não abrir automaticamente, acesse [a biblioteca local](http://127.0.0.1:3000) no computador em que iniciou o programa. Mantenha o terminal aberto durante o uso. Para encerrar, pressione Ctrl+C no terminal. Se a porta 3000 estiver ocupada, acrescente `--porta 3100` ao comando.
+
+Se já instalou uma versão anterior, pare o servidor com Ctrl+C, execute `git pull --ff-only origin ex-libris` e repita os dois últimos comandos acima para instalar os novos pacotes e iniciar a versão atualizada.
 
 A aplicação foi feita para uso individual. Por padrão, aceita conexões apenas do próprio computador. Não possui autenticação. Evite expor o servidor diretamente à internet.
 
@@ -47,13 +49,32 @@ Na primeira execução, o aplicativo oferece 93 livros de exemplo com título, a
 3. Revise os dados encontrados. As sugestões para campos vazios já vêm marcadas. Para substituir uma informação existente, marque a sugestão que deseja usar.
 4. Clique em **Usar selecionados**, complete a ficha, escolha a estante e salve o livro.
 
-O aplicativo consulta o endereço só quando você solicita a verificação. O download precisa estar disponível sem senha, login ou confirmação do site. A sessão do navegador não é enviada. O endereço de compartilhamento original é preservado. Links privados podem ser salvos e abertos manualmente mesmo quando a leitura automática falha.
+O aplicativo consulta o endereço quando você pede a verificação ou abre o livro no leitor. O download precisa estar disponível sem senha, login ou confirmação do site. A sessão do navegador não é enviada. O endereço de compartilhamento original é preservado. Links privados podem ser salvos e abertos manualmente mesmo quando a leitura automática falha.
 
 O leitor aceita arquivos de até 64 MB e limita cada consulta a 35 segundos. A cópia temporária é descartada depois da leitura. O EPUB fornece título, autoria, editora, ano de publicação e ISBN quando disponíveis no pacote de metadados. No PDF, o leitor examina os metadados e procura campos identificados nas quatro primeiras páginas, inclusive edição e cidade. A data de criação do PDF não é usada como ano da edição. Páginas digitalizadas sem texto pesquisável exigem preenchimento manual se faltarem metadados.
 
+## Capas e leitura
+
+Em **Adicionar livro** ou **Editar livro**, use **Escolher imagem** para enviar uma capa JPG, PNG ou WebP de até 12 MB. A imagem é reduzida antes de gravar no banco. Outra opção é usar **Verificar link** e selecionar **Usar a primeira página** quando a miniatura estiver disponível. A alteração só entra no acervo depois de salvar a ficha.
+
+Clique na lombada para ver a ficha lateral. Clique na capa ou em **Ler livro** para abrir o leitor. Se o livro não tem link ou se o site bloqueia o download, escolha uma cópia local em PDF ou EPUB. A cópia é temporária e sai da sessão ao fechar o leitor. O aplicativo preserva o link original na ficha.
+
+Use as setas ou digite o número da página e pressione Enter. Os botões **−** e **+** mudam o zoom. **Texto** mostra o texto extraído da página e **Original** volta à visualização do documento. O EPUB é paginado pelo leitor e a numeração pode variar em relação a outros aplicativos.
+
+## Narração de uma página com o OpenRouter
+
+1. Abra a engrenagem **Configurações** no cabeçalho ou dentro do leitor. O recurso de voz funciona no computador que executa o aplicativo, em `localhost` ou `127.0.0.1`.
+2. Insira sua chave de API do [OpenRouter](https://openrouter.ai/keys). Clique em **Atualizar modelos do OpenRouter** para obter o catálogo atual de síntese de voz. Essa consulta pública dispensa a chave.
+3. Escolha uma sugestão no campo **Modelo de voz (TTS)** ou digite o identificador completo, no formato `provedor/modelo`. Use um modelo compatível com a API `/audio/speech` e áudio MP3. Selecione ou digite a voz aceita pelo modelo. Deixe em branco se o provedor oferecer uma voz padrão.
+4. Clique em **Salvar configurações**. No rodapé do leitor, use o alto-falante **Ouvir página**. Você pode pausar, retomar ou parar. A narração termina ao mudar de página ou fechar o leitor. Páginas que têm apenas imagens e nenhum texto extraível ficam sem narração.
+
+**Privacidade e custos.** A voz é gerada por IA. Somente ao iniciar a narração, o aplicativo envia ao OpenRouter o texto da página aberta, dividido em trechos para páginas extensas. Cada pedido pode consumir créditos, inclusive se você interromper a reprodução depois do envio. O aplicativo não envia o arquivo inteiro, o link ou as notas para o serviço. O áudio permanece apenas em memória durante a reprodução.
+
+A chave fica **sem criptografia** em um arquivo local ao lado do banco, normalmente `biblioteca.sqlite3.tts.json`. Esse arquivo é ignorado pelo Git. Não o compartilhe. A chave salva não é devolvida pela API do aplicativo nem incluída no CSV. Ao trocar o modelo, deixe a chave em branco para manter a anterior ou marque **Remover a chave salva** para excluí-la. Para limitar os gastos, você pode usar uma chave com limite de créditos.
+
 ## Dados e cópia de segurança
 
-O aplicativo preserva o banco existente ao atualizar. Fichas de versões anteriores à inclusão do campo de link começam com esse campo vazio.
+O aplicativo preserva o banco existente ao atualizar. As capas ficam no banco junto das fichas. Fichas de versões anteriores à inclusão do campo de link começam com esse campo vazio.
 
 O arquivo `biblioteca.sqlite3` é criado ao lado de `app.py`. Para uma cópia completa, encerre o programa e copie esse arquivo para um lugar seguro. Para transferir a biblioteca, leve o arquivo para a pasta do aplicativo no outro computador antes de abrir o programa. Guarde uma cópia do banco anterior antes de substituí-lo. O CSV serve para consulta em planilhas.
 

@@ -138,19 +138,32 @@ def baixar(link, arquivo):
 def consultar(link):
     with SpooledTemporaryFile(max_size=4 * 1024 * 1024) as arquivo:
         baixar(link, arquivo)
-        return ler_livro(arquivo)
+        resultado = ler_livro(arquivo)
+        try:
+            from leitor import primeira_pagina
+            capa = primeira_pagina(arquivo)
+            if capa:
+                resultado["capa"] = capa
+        except Exception:
+            # Uma miniatura indisponível não impede a importação dos dados.
+            pass
+        return resultado
 
 
 def verificar_link(link):
     if not link_valido(link) or len(link) > 4096:
         raise ErroLeitura("Informe um link válido que comece com https:// ou http://.")
+    return executar_isolado(link)
+
+
+def executar_isolado(pedido):
     if not CONSULTAS.acquire(blocking=False):
         raise ErroLeitura("Há outras consultas em andamento. Tente novamente em instantes.")
     try:
         # Limita o tempo de toda a operação, inclusive DNS e interpretação do arquivo.
         proc = subprocess.run(
             [sys.executable, str(Path(__file__).resolve())],
-            input=json.dumps(link).encode(), stdout=subprocess.PIPE,
+            input=json.dumps(pedido).encode(), stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, timeout=35, check=False,
         )
         if proc.returncode:
@@ -174,7 +187,11 @@ def executar():
             limite = min(limite, maximo)
         resource.setrlimit(resource.RLIMIT_AS, (limite, maximo))
     try:
-        return consultar(json.load(sys.stdin.buffer))
+        pedido = json.load(sys.stdin.buffer)
+        if isinstance(pedido, dict):
+            from leitor import processar_pagina
+            return processar_pagina(pedido)
+        return consultar(pedido)
     except ErroLeitura as exc:
         return {"erro": str(exc)}
     except (TimeoutError, socket.timeout):
@@ -186,4 +203,8 @@ def executar():
 
 
 if __name__ == "__main__":
-    print(json.dumps(executar()))
+    # Mensagens nativas do renderizador não podem se misturar à resposta JSON.
+    import os
+    with os.fdopen(os.dup(1), "wb") as saida:
+        os.dup2(2, 1)
+        saida.write(json.dumps(executar()).encode())

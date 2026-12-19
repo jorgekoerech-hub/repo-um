@@ -242,8 +242,14 @@ function showBook(id) {
       <div>${favoriteButton(b)}
       <button type="button" class="icon-button close" aria-label="Fechar">${icon("fechar")}</button></div>
     </div>
-    <div class="book-name" style="${paint(b)}">
-      <h2 id="detail-title">${esc(b.titulo)}</h2><p>${esc(b.autor)}</p>
+    <div class="book-header">
+      ${b.capa ? `<button class="detail-cover" id="open-cover" aria-label="Abrir livro no leitor" title="Abrir no leitor"><img src="${coverURL(b)}" alt="Capa de ${esc(b.titulo)}"></button>` : ""}
+      <div>
+        <div class="book-name" style="${paint(b)}">
+          <h2 id="detail-title">${esc(b.titulo)}</h2><p>${esc(b.autor)}</p>
+        </div>
+        <button class="primary" id="open-reader">${icon("livros")} Ler livro</button>
+      </div>
     </div>
     ${bookLink(b.link)}
     ${fields.length ? `<dl>${fields.map(([name,v]) => `<div><dt>${name}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
@@ -256,6 +262,8 @@ function showBook(id) {
       <button class="primary" id="edit-book">${icon("editar")} Editar livro</button>
     </div>`;
   if (!detail.open) detail.showModal();
+  $("#open-reader").onclick = () => openReader(b);
+  if (b.capa) $("#open-cover").onclick = () => openReader(b);
   $("#edit-book").onclick = () => edit(b);
   $("#delete-book").onclick = () => confirmDelete(b);
   $(".eyebrow", detail).onclick = () => {
@@ -306,14 +314,14 @@ function resetVerification() {
   linkMessage(linkHint);
 }
 
-function reviewFields({formato, campos}) {
+function reviewFields({formato, campos, capa}) {
   const fields = Object.keys(fieldNames).filter(k => campos[k]);
-  if (!fields.length) {
+  if (!fields.length && !capa) {
     linkMessage(`${formato} aberto. Não encontrei dados bibliográficos para preencher a ficha.`);
     return;
   }
   const changes = fields.filter(k => campos[k] !== form.elements[k].value.trim());
-  if (!changes.length) {
+  if (!changes.length && !capa) {
     linkMessage(`Os dados encontrados no ${formato} já constam na ficha.`, "success");
     return;
   }
@@ -328,12 +336,21 @@ function reviewFields({formato, campos}) {
       ${current ? `<small>Valor atual: ${esc(current)}</small>` : ""}</span>
     </label>`;
   }).join("");
+  if (capa) {
+    const exists = !$("#cover-preview").hidden;
+    list.insertAdjacentHTML("beforeend", `<label>
+      <input type="checkbox" value="capa" ${exists ? "" : "checked"}>
+      <img class="cover-suggestion" src="${esc(capa)}" alt="Primeira página">
+      <span><small>Capa do livro</small><strong>Usar a primeira página</strong>
+      ${exists ? "<small>Substituir a capa atual</small>" : ""}</span></label>`);
+  }
   const apply = $("#apply-data");
   list.onchange = () => { apply.disabled = !$("input:checked", list); };
   list.onchange();
   apply.onclick = () => {
     for (const item of list.querySelectorAll("input:checked")) {
-      form.elements[item.value].value = campos[item.value];
+      if (item.value === "capa") setCover(capa);
+      else form.elements[item.value].value = campos[item.value];
     }
     review.close();
     linkMessage(`Dados do ${formato} aplicados. Confira a ficha e salve o livro.`, "success");
@@ -372,6 +389,7 @@ function edit(book = null) {
   editing = book;
   resetVerification();
   form.reset();
+  setCover(undefined, book);
   $("#form-title").textContent = book ? "Editar livro" : "Adicionar livro";
   $('button[type="submit"]', form).textContent = book ? "Salvar alterações" : "Salvar livro";
   $(".error", editor).hidden = true;
@@ -440,6 +458,7 @@ async function save(e) {
   if (request) resetVerification();
   const current = editing;
   const data = Object.fromEntries(new FormData(form));
+  if (coverChange !== undefined) data.imagem = coverChange;
   data.favorito = current ? current.favorito : route === "favoritos";
   await withButton($('button[type="submit"]', form), async () => {
     const saved = current ? await api("livros/"+current.id, "PUT", data) : await api("livros", "POST", data);

@@ -8,10 +8,17 @@
   <link rel="preload" href="/fontes/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/arte/estantes.webp" as="image">
   <link rel="stylesheet" href="/estante.css">
+  <link rel="stylesheet" href="/leitor.css">
   <script src="/estante.js" defer></script>
+  <script src="/leitor.js" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="configurar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m10 2-.6 2.5-2 .9L5 4.2 2.5 8l1.9 1.9a8 8 0 0 0 0 4.2L2.5 16 5 19.8l2.4-1.2 2 .9.6 2.5h4l.6-2.5 2-.9 2.4 1.2 2.5-3.8-1.9-1.9a8 8 0 0 0 0-4.2L21.5 8 19 4.2l-2.4 1.2-2-.9L14 2z"/></symbol>
+  <symbol id="som" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="parar" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="1"/></symbol>
+  <symbol id="foto" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-4 3 3 5-6 5 6"/></symbol>
   <symbol id="buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8"/><path d="m16.3 16.3 5.3 5.3"/></symbol>
   <symbol id="mais" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
   <symbol id="estantes" viewBox="0 0 24 24"><path d="M3 4h4v16H3zm4 2h4v14H7zm5.2-.9 3.8-1 4.6 15.2-3.9 1.1zM3 16h8m4-1 4-1"/></symbol>
@@ -34,9 +41,12 @@
       <svg class="icon"><use href="#buscar"/></svg><span>Buscar no acervo</span>
     </button>
     <a href="#inicio" class="brand" aria-label="Ex Libris, início"><img src="/arte/ex-libris.svg" alt="Ex Libris" width="266" height="62"></a>
-    <button class="primary" id="add-book" aria-label="Adicionar livro">
+    <div class="top-actions">
+      <button class="icon-button open-settings" title="Configurações" aria-label="Configurações"><svg class="icon"><use href="#configurar"/></svg></button>
+      <button class="primary" id="add-book" aria-label="Adicionar livro">
       <svg class="icon"><use href="#mais"/></svg><span>Adicionar livro</span>
-    </button>
+      </button>
+    </div>
   </div>
   <nav aria-label="Biblioteca">
     <a href="#inicio"><svg class="icon"><use href="#estantes"/></svg>Estantes</a>
@@ -89,6 +99,18 @@
       <label class="short">Edição<input name="edicao" placeholder="Ex. 2ª" maxlength="60"></label>
       <label class="short">ISBN<input name="isbn" maxlength="32"></label>
       <label class="full">Notas<textarea name="notas" rows="2" maxlength="5000" placeholder="Citações, páginas ou impressões de leitura"></textarea></label>
+      <div class="full cover-editor">
+        <img id="cover-preview" alt="Prévia da capa" hidden>
+        <div>
+          <label for="cover-file">Capa do livro</label>
+          <div class="cover-actions">
+            <button type="button" id="choose-cover" class="secondary"><svg class="icon"><use href="#foto"/></svg>Escolher imagem</button>
+            <button type="button" id="clear-cover" class="text-button" hidden>Remover</button>
+          </div>
+          <small>JPG, PNG ou WebP</small>
+        </div>
+        <input type="file" accept="image/jpeg,image/png,image/webp" id="cover-file" hidden>
+      </div>
       <fieldset class="full"><legend>Cor da lombada</legend><div id="colors"></div></fieldset>
     </div>
     <p class="error" role="alert" hidden></p>
@@ -118,6 +140,77 @@
     <button type="button" class="secondary close" autofocus>Cancelar</button>
     <button class="primary danger" id="confirm-action"></button>
   </div>
+</dialog>
+<dialog id="reader" aria-labelledby="reader-title">
+  <div class="reader-head">
+    <button class="icon-button close" title="Voltar à ficha" aria-label="Voltar à ficha"><svg class="icon"><use href="#voltar"/></svg></button>
+    <div><h2 id="reader-title"></h2><p id="reader-author"></p></div>
+    <div class="reader-tools">
+      <button class="secondary" id="display-mode" disabled>Texto</button>
+      <button class="icon-button open-settings" title="Configurações de voz" aria-label="Configurações de voz"><svg class="icon"><use href="#configurar"/></svg></button>
+    </div>
+  </div>
+  <div id="page-area" tabindex="0" aria-label="Página do livro">
+    <div id="reader-notice">
+      <p id="reader-message" role="status"></p>
+      <button id="choose-book" class="secondary" hidden>Escolher PDF ou EPUB</button>
+      <input id="local-book" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
+    </div>
+    <img id="page-image" alt="" hidden>
+    <article id="page-text" hidden></article>
+  </div>
+  <div class="reader-foot">
+    <p id="voice-status" role="status"></p>
+    <div class="reader-controls">
+      <div class="page-turn">
+        <button class="icon-button" aria-label="Página anterior" id="prev"><svg class="icon"><use href="#seta"/></svg></button>
+        <input id="page-index" aria-label="Página atual" inputmode="numeric" type="number" min="1" value="1">
+        <span id="total-pages"></span>
+        <button class="icon-button" aria-label="Próxima página" id="next"><svg class="icon"><use href="#seta"/></svg></button>
+      </div>
+      <div class="voice-controls">
+        <button class="primary" id="speak"><svg class="icon"><use href="#som"/></svg>Ouvir página</button>
+        <button class="icon-button" id="stop" aria-label="Parar narração" title="Parar narração" hidden><svg class="icon"><use href="#parar"/></svg></button>
+      </div>
+      <div class="reader-zoom">
+        <button class="icon-button" id="smaller" aria-label="Diminuir zoom">−</button>
+        <button id="scale" title="Restaurar zoom">100%</button>
+        <button class="icon-button" id="larger" aria-label="Aumentar zoom">+</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="tts-form">
+    <div class="modal-head">
+      <h2 id="settings-title">Configurações</h2>
+      <button type="button" class="icon-button close" aria-label="Fechar"><svg class="icon"><use href="#fechar"/></svg></button>
+    </div>
+    <p class="eyebrow">Narração · OpenRouter</p>
+    <div class="fields">
+      <label class="full">Chave de API do OpenRouter
+        <input id="tts-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-or-…" maxlength="512">
+      </label>
+      <label class="full forget" hidden><input type="checkbox" id="forget-key"> Remover a chave salva</label>
+      <div class="full">
+        <label for="tts-model">Modelo de voz (TTS)</label>
+        <input id="tts-model" list="models" placeholder="Digite ou selecione um modelo" autocomplete="off" maxlength="180" spellcheck="false">
+        <datalist id="models"></datalist>
+        <button id="catalog" type="button" class="text-button">Atualizar modelos do OpenRouter</button>
+        <p id="catalog-status" role="status"></p>
+      </div>
+      <label class="full">Voz
+        <input id="tts-voice" list="voices" placeholder="Voz padrão do modelo" autocomplete="off" maxlength="180" spellcheck="false">
+        <datalist id="voices"></datalist>
+      </label>
+    </div>
+    <p class="privacy">A chave fica em um arquivo local. Ao tocar em “Ouvir página”, você envia o texto da página ao OpenRouter para gerar voz por IA. A narração pode consumir créditos.</p>
+    <p class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="secondary close">Cancelar</button>
+      <button type="submit" class="primary">Salvar configurações</button>
+    </div>
+  </form>
 </dialog>
 <div role="status" id="toast" hidden></div>
 </body>
