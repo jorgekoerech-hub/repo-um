@@ -282,7 +282,9 @@ class Biblioteca(BaseHTTPRequestHandler):
             return servico.modelos(), 200
         if path == "/api/tts/narrar" and self.command == "POST":
             texto = self.server.sessoes.trecho(self.receber())
-            return servico.sintetizar(texto), 200, "audio/mpeg"
+            audio = servico.sintetizar(texto)
+            wav = audio.startswith(b"RIFF") and audio[8:12] == b"WAVE"
+            return audio, 200, "audio/wav" if wav else "audio/mpeg"
         return {"erro": "Operação de voz inválida."}, 404
 
     def processar(self):

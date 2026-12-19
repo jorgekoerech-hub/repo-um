@@ -57,18 +57,26 @@ $("#cover-file").onchange = async e => {
 const settings = $("#settings"), ttsForm = $("#tts-form");
 const model = $("#tts-model"), voice = $("#tts-voice"), keyInput = $("#tts-key");
 const forget = $("#forget-key"), catalogStatus = $("#catalog-status");
+const chatVoices = ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"];
+const chatModels = ["openai/gpt-audio-mini", "openai/gpt-audio"];
 let models = [
   {id:"google/gemini-2.5-flash-preview-tts", vozes:["Kore","Aoede","Charon","Puck","Fenrir"]},
   {id:"openai/gpt-4o-mini-tts", vozes:["alloy","coral","nova","onyx","sage","shimmer"]}
 ];
 
 function updateVoices() {
-  const current = models.find(m => m.id === model.value.trim());
-  $("#voices").replaceChildren(...(current?.vozes || []).map(v => new Option(v, v)));
+  const id = model.value.trim().toLowerCase().split(":")[0];
+  const chat = chatModels.includes(id.replace(/-\d{4}-\d{2}-\d{2}$/, ""));
+  const current = models.find(m => m.id === id);
+  const voices = chat ? chatVoices : (current?.vozes || []);
+  voice.placeholder = chat ? "alloy (padrão)" : "Voz padrão do modelo";
+  $("#voice-help").hidden = !chat;
+  $("#voices").replaceChildren(...voices.map(v => new Option(v, v)));
 }
 
 function updateModelList() {
-  $("#models").replaceChildren(...models.map(m => new Option(m.id, m.id)));
+  const ids = new Set([...chatModels, ...models.map(m => m.id)]);
+  $("#models").replaceChildren(...Array.from(ids, id => new Option(id, id)));
   updateVoices();
 }
 updateModelList();
@@ -85,11 +93,11 @@ $("#catalog").onclick = () => withButton($("#catalog"), async () => {
   try {
     models = await api("tts/modelos");
     updateModelList();
-    catalogStatus.textContent = (models.length === 1 ? "1 modelo disponível." : models.length + " modelos disponíveis.") + " Digite ou selecione um identificador.";
+    catalogStatus.textContent = "Catálogo atualizado. Digite ou selecione um identificador.";
     model.focus();
     model.select();
   } catch {
-    catalogStatus.textContent = "Catálogo indisponível. Digite o identificador do modelo ou tente novamente após salvar a chave.";
+    catalogStatus.textContent = "Catálogo indisponível. Use as sugestões locais ou digite o identificador do modelo.";
   }
 });
 

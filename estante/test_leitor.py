@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+import wave
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -12,7 +13,7 @@ from zipfile import ZipFile
 import pymupdf
 
 from leitor import Sessoes, trechos, primeira_pagina
-from narracao import Narracao
+from narracao import Narracao, audio_conversa
 from metadados import ErroLeitura
 
 
@@ -144,3 +145,57 @@ class VozTest(unittest.TestCase):
             res.status = 401
             with self.assertRaisesRegex(ValueError, "chave"):
                 self.cfg.sintetizar("Olá")
+
+    def test_gpt_audio_mini_conversa_e_wav(self):
+        self.cfg.salvar({**self.dados, "modelo":"openai/gpt-audio-mini", "voz":""})
+        dados = [b"\x01\x02\x03\x04", b"\x05\x06"]
+        fluxo = b": OPENROUTER PROCESSING\r\n\r\n"
+        for parte in dados:
+            delta = {"audio":{"data":base64.b64encode(parte).decode(), "transcript":"Olá"}}
+            fluxo += b"data: " + json.dumps({"choices":[{"delta":delta}]}).encode() + b"\r\n\r\n"
+        fluxo += b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'
+        con = MagicMock()
+        res = con.getresponse.return_value.__enter__.return_value
+        res.status = 200
+        res.getheader.return_value = "text/event-stream; charset=utf-8"
+        res.readline.side_effect = BytesIO(fluxo).readline
+        with patch("narracao.HTTPSConnection", return_value=con):
+            audio = self.cfg.sintetizar("Olá, mundo.")
+        con.request.assert_called_once()
+        metodo, rota, corpo, headers = con.request.call_args.args
+        self.assertEqual((metodo, rota), ("POST", "/api/v1/chat/completions"))
+        self.assertEqual(headers["Accept"], "text/event-stream")
+        pedido = json.loads(corpo)
+        self.assertEqual(pedido["model"], "openai/gpt-audio-mini")
+        self.assertEqual(pedido["modalities"], ["text", "audio"])
+        self.assertTrue(pedido["stream"])
+        self.assertEqual(pedido["audio"], {"voice":"alloy", "format":"pcm16"})
+        self.assertNotIn("response_format", pedido)
+        self.assertEqual(pedido["messages"][-1], {"role":"user","content":"Olá, mundo."})
+        with wave.open(BytesIO(audio), "rb") as wav:
+            self.assertEqual((wav.getframerate(), wav.getnchannels(), wav.getsampwidth()), (24000, 1, 2))
+            self.assertEqual(wav.readframes(3), b"".join(dados))
+
+    def test_gpt_audio_preserva_voz_e_traduz_recusa(self):
+        self.cfg.salvar({**self.dados, "modelo":"openai/gpt-audio-mini", "voz":"Echo"})
+        con = MagicMock()
+        res = con.getresponse.return_value.__enter__.return_value
+        res.status = 400
+        res.read.return_value = json.dumps({"error":{"message":"Provider returned error",
+            "metadata":{"raw":"Unsupported voice. segredo-teste"}}}).encode()
+        with patch("narracao.HTTPSConnection", return_value=con):
+            with self.assertRaisesRegex(ValueError, "voz.*alloy") as erro:
+                self.cfg.sintetizar("Frase da página.")
+        self.assertNotIn("segredo-teste", str(erro.exception))
+        self.assertEqual(json.loads(con.request.call_args.args[2])["audio"]["voice"], "echo")
+        con.request.assert_called_once()
+
+    def test_stream_interrompido_sem_som_ou_com_erro(self):
+        for fluxo, erro in [
+            ('data: {"choices":[{"delta":{"audio":{"data":"AgE="}}}]}\n\n', "interrompida"),
+            ('data: {"choices":[{"delta":{"content":"Olá"}}]}\n\ndata: [DONE]\n\n', "não retornou áudio"),
+            ('data: {"error":{"code":402,"message":"insufficient credits"}}\n\n', "Saldo"),
+            ('data: {"choices":[{"delta":{"audio":{"data":"$"}}}]}\n\n', "inválido"),
+        ]:
+            with self.subTest(erro=erro), self.assertRaisesRegex(ValueError, erro):
+                audio_conversa(BytesIO(fluxo.encode()))
