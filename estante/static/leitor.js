@@ -57,32 +57,70 @@ $("#cover-file").onchange = async e => {
 const settings = $("#settings"), ttsForm = $("#tts-form");
 const model = $("#tts-model"), voice = $("#tts-voice"), keyInput = $("#tts-key");
 const forget = $("#forget-key"), catalogStatus = $("#catalog-status");
+const voicePicker = $("#voice-picker"), voiceHelp = $("#voice-help");
 const chatVoices = ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"];
-const chatModels = ["openai/gpt-audio-mini", "openai/gpt-audio"];
-let models = [
-  {id:"google/gemini-2.5-flash-preview-tts", vozes:["Kore","Aoede","Charon","Puck","Fenrir"]},
-  {id:"openai/gpt-4o-mini-tts", vozes:["alloy","coral","nova","onyx","sage","shimmer"]}
+// https://ai.google.dev/gemini-api/docs/speech-generation#voices
+const geminiVoices = [
+  "Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe", "Callirrhoe",
+  "Charon", "Despina", "Enceladus", "Erinome", "Fenrir", "Gacrux", "Iapetus", "Kore",
+  "Laomedeia", "Leda", "Orus", "Puck", "Pulcherrima", "Rasalgethi", "Sadachbia",
+  "Sadaltager", "Schedar", "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi"
 ];
+const localModels = new Map([
+  ["google/gemini-2.5-pro-tts", geminiVoices],
+  ["google/gemini-2.5-flash-tts", geminiVoices],
+  ["google/gemini-2.5-flash-preview-tts", geminiVoices],
+  ["openai/gpt-audio-mini", chatVoices],
+  ["openai/gpt-audio", chatVoices],
+  ["openai/gpt-4o-mini-tts", ["alloy","coral","nova","onyx","sage","shimmer"]]
+]);
+const localVoiceNames = new Set([...localModels.values()].flat().map(name => name.toLowerCase()));
+let models = [];
 
-function updateVoices() {
-  const id = model.value.trim().toLowerCase().split(":")[0];
-  const chat = chatModels.includes(id.replace(/-\d{4}-\d{2}-\d{2}$/, ""));
-  const current = models.find(m => m.id === id);
-  const voices = chat ? chatVoices : (current?.vozes || []);
+// Os sufixos só afetam a busca de sugestões. O pedido mantém o modelo digitado.
+const modelId = name => name.trim().toLowerCase().split(":")[0];
+function updateVoices(changed = false) {
+  const id = modelId(model.value);
+  const base = id.replace(/-\d{4}-\d{2}-\d{2}$/, "").replace("-preview", "");
+  const local = localModels.get(base) || [];
+  const chat = local === chatVoices;
+  const gemini = local === geminiVoices;
+  const catalog = models.find(m => modelId(m.id) === id)?.vozes;
+  const voices = !chat && catalog?.length ? catalog : local;
+  const name = voice.value.trim().toLowerCase();
+  const match = voices.find(v => v.toLowerCase() === name);
+  if (match) voice.value = match;
+  else if (changed || (gemini && localVoiceNames.has(name))) voice.value = "";
+  if (gemini && !voice.value) voice.value = voices.find(v => v.toLowerCase() === "kore") || "";
+
   voice.placeholder = chat ? "alloy (padrão)" : "Voz padrão do modelo";
-  $("#voice-help").hidden = !chat;
   $("#voices").replaceChildren(...voices.map(v => new Option(v, v)));
+  voicePicker.hidden = !voices.length;
+  voicePicker.options[0].text = voices.length === 1 ? "1 voz" : voices.length + " vozes";
+  voicePicker.selectedIndex = 0;
+  if (chat) voiceHelp.textContent = "Deixe em branco para usar alloy ou escolha uma voz da lista.";
+  else if (voices === geminiVoices) voiceHelp.textContent = "Sugestões locais do Gemini. Escolha uma voz ou digite o nome.";
+  else if (voices.length) voiceHelp.textContent = "Escolha uma voz da lista ou digite o nome.";
+  else voiceHelp.textContent = id ? "Digite o nome da voz ou atualize o catálogo do OpenRouter." : "";
 }
 
 function updateModelList() {
-  const ids = new Set([...chatModels, ...models.map(m => m.id)]);
+  const ids = new Set([...localModels.keys(), ...models.map(m => m.id)]);
   $("#models").replaceChildren(...Array.from(ids, id => new Option(id, id)));
   updateVoices();
 }
 updateModelList();
-model.oninput = () => {
-  voice.value = "";
-  updateVoices();
+model.oninput = model.onchange = () => updateVoices(true);
+voicePicker.onchange = () => {
+  voice.value = voicePicker.value;
+  // Mantenha a posição da lista durante a navegação pelas setas do teclado.
+  if (!voicePicker.matches(":focus-visible")) voicePicker.selectedIndex = 0;
+};
+voicePicker.onblur = () => { voicePicker.selectedIndex = 0; };
+voice.onchange = () => {
+  const name = voice.value.trim().toLowerCase();
+  const match = Array.from(voicePicker.options).find(option => option.value.toLowerCase() === name);
+  if (match) voice.value = match.value;
 };
 forget.onchange = () => {
   keyInput.value = "";
@@ -113,7 +151,7 @@ async function openSettings() {
   await withButton(button, async () => {
     const cfg = await api("tts/config");
     if (!settings.open) return;
-    keyInput.placeholder = cfg.temChave ? "Chave salva · deixe em branco para manter" : "sk-or-…";
+    keyInput.placeholder = cfg.temChave ? "Chave salva · deixe em branco" : "sk-or-…";
     $(".forget").hidden = !cfg.temChave;
     model.value = cfg.modelo;
     voice.value = cfg.voz;

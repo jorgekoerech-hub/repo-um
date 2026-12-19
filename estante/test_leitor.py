@@ -128,6 +128,29 @@ class VozTest(unittest.TestCase):
         with patch("narracao.requisitar", return_value=json.dumps(exemplo).encode()):
             self.assertEqual(self.cfg.modelos(), [{"id":"teste/voz", "vozes":["Ana","Rui"]}])
 
+    def test_gemini_vozes_dos_provedores(self):
+        modelo = "google/gemini-2.5-pro-tts"
+        def provedor(nomes):
+            return {"output_modalities": [
+                {"type": "speech", "supported_parameters": {"voice": {"type": "enum", "values": nomes}}}
+            ]}
+        dados = {"data": [None, {
+            "id": modelo, "output_modalities": [{"type": "speech", "supported_parameters": {}}],
+            "endpoints": [provedor(["Puck", "Kore"]), provedor(["Kore", "Aoede", "", None])],
+        }]}
+        with patch("narracao.requisitar", return_value=json.dumps(dados).encode()) as pedido:
+            self.assertEqual(self.cfg.modelos(), [{"id": modelo, "vozes": ["Aoede", "Kore", "Puck"]}])
+            pedido.assert_called_once_with("")
+
+    def test_gemini_preserva_modelo_e_voz(self):
+        modelo = "google/gemini-2.5-pro-tts"
+        self.cfg.salvar({**self.dados, "modelo": modelo, "voz": "Puck"})
+        with patch("narracao.requisitar", return_value=b"audio") as pedido:
+            self.cfg.sintetizar("Olá")
+            pedido.assert_called_once_with("segredo-teste", {
+                "model": modelo, "input": "Olá", "response_format": "mp3", "voice": "Puck",
+            })
+
     def test_openrouter(self):
         self.cfg.salvar(self.dados)
         con = MagicMock()

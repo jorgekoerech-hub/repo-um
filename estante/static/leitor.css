@@ -27,14 +27,17 @@
 #clear-cover,#catalog{color:var(--red);font-size:14px}
 #cover-preview,.cover-suggestion{width:62px;height:86px;object-fit:contain;flex:none}
 .cover-editor small,#catalog-status,.privacy{font-size:14px;color:var(--muted)}
-#voice-help{display:block;margin-top:6px;font-size:14px;font-weight:400;color:var(--muted)}
+.voice-choice{display:flex;gap:8px}
+.voice-choice input{min-width:0;flex:1}
+.voice-choice #voice-picker{width:7.3em;background:var(--paper);font-weight:550}
+#voice-help:not(:empty){display:block;margin-top:6px;font-size:14px;font-weight:400;color:var(--muted)}
 .cover-editor>div{min-width:0}
 #editor .actions{position:sticky;bottom:-22px;padding:13px 0 20px;background:var(--paper);border-top:1px solid var(--line);margin-bottom:-21px;z-index:1}
 #editor .error:not([hidden]){padding-bottom:65px}
 #settings{width:min(94vw,500px)}
 #settings .eyebrow{margin:12px 0 18px}
 #settings .forget{font-size:14px;cursor:pointer;font-weight:450;display:flex;align-items:center;gap:6px}
-#settings input[type=checkbox]{accent-color:var(--ink)}
+#settings input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--ink)}
 #catalog{margin-top:7px}
 .privacy{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
 #reader{

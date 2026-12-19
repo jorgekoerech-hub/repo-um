@@ -199,11 +199,17 @@
         <button id="catalog" type="button" class="text-button">Atualizar modelos do OpenRouter</button>
         <p id="catalog-status" role="status"></p>
       </div>
-      <label class="full">Voz
-        <input id="tts-voice" list="voices" placeholder="Voz padrão do modelo" autocomplete="off" maxlength="180" spellcheck="false" aria-describedby="voice-help">
-        <datalist id="voices"></datalist>
-        <small id="voice-help" hidden>Para GPT Audio, deixe em branco para usar alloy ou escolha uma voz da lista.</small>
-      </label>
+      <div class="full">
+        <label for="tts-voice">Voz</label>
+        <div class="voice-choice">
+          <input id="tts-voice" placeholder="Voz padrão do modelo" autocomplete="off" maxlength="180" spellcheck="false" aria-describedby="voice-help">
+          <select id="voice-picker" aria-label="Escolher voz" hidden>
+            <option value="" disabled selected>Escolher voz</option>
+            <optgroup id="voices" label="Vozes disponíveis"></optgroup>
+          </select>
+        </div>
+        <small id="voice-help" role="status"></small>
+      </div>
     </div>
     <p class="privacy">A chave fica em um arquivo local. Ao tocar em “Ouvir página”, você envia o texto da página ao OpenRouter para gerar voz por IA. A narração pode consumir créditos.</p>
     <p class="error" role="alert" hidden></p>

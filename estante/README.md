@@ -64,11 +64,15 @@ Use as setas ou digite o número da página e pressione Enter. Os botões **−*
 ## Narração de uma página com o OpenRouter
 
 1. Abra a engrenagem **Configurações** no cabeçalho ou dentro do leitor. O recurso de voz funciona no computador que executa o aplicativo, em `localhost` ou `127.0.0.1`.
-2. Insira sua chave de API do [OpenRouter](https://openrouter.ai/keys). Clique em **Atualizar modelos do OpenRouter** para obter o catálogo atual de síntese de voz. Essa consulta pública dispensa a chave.
-3. Em **Modelo de narração**, selecione ou digite o identificador completo, como `openai/gpt-audio-mini`. Para esse modelo, deixe **Voz** em branco para usar `alloy` ou escolha outra voz da lista. Ao salvar novamente, deixe o campo da chave vazio para manter a chave anterior.
+2. Insira sua chave de API do [OpenRouter](https://openrouter.ai/keys). Se a chave já estiver salva, deixe o campo vazio para mantê-la.
+3. Em **Modelo de narração**, digite ou selecione o identificador completo. A lista ao lado de **Voz** muda com o modelo. Você também pode digitar o nome da voz.
+   - Para `google/gemini-2.5-pro-tts`, o aplicativo sugere `Kore` quando ainda não há voz escolhida. Clique em **30 vozes** para ver as sugestões locais do Gemini Pro e Flash.
+   - Para `openai/gpt-audio-mini`, deixe **Voz** em branco para usar `alloy` ou escolha outra voz da lista.
 4. Clique em **Salvar configurações**. No rodapé do leitor, use o alto-falante **Ouvir página**. Você pode pausar, retomar ou parar. A narração termina ao mudar de página ou fechar o leitor. Páginas que têm apenas imagens e nenhum texto extraível ficam sem narração.
 
-**Modelos compatíveis.** O aplicativo usa a rota `/chat/completions` para `openai/gpt-audio-mini` e `openai/gpt-audio`. Recebe o áudio PCM16 por partes e o reúne em WAV para reprodução. Esses modelos de conversa recebem uma instrução de leitura literal e podem alterar a redação. Para os demais identificadores, use modelos de síntese de voz da rota `/audio/speech` com saída MP3. A atualização do catálogo mantém as opções GPT Audio no seletor. A disponibilidade de cada modelo depende do OpenRouter e do provedor.
+**Catálogo de vozes** — O botão **Atualizar modelos do OpenRouter** consulta o catálogo público sem enviar a chave. Quando o catálogo informa as vozes de um modelo de síntese, a lista passa a mostrar essas opções. Se a consulta falhar ou vier sem vozes, as sugestões locais continuam disponíveis. A disponibilidade de cada modelo e voz depende do OpenRouter e do provedor.
+
+**Modelos compatíveis.** O aplicativo usa a rota `/chat/completions` para `openai/gpt-audio-mini` e `openai/gpt-audio`. Recebe o áudio PCM16 por partes e o reúne em WAV para reprodução. Esses modelos de conversa recebem uma instrução de leitura literal e podem alterar a redação. Para os demais identificadores, use modelos de síntese de voz da rota `/audio/speech` com saída MP3.
 
 **Privacidade e custos.** A voz é gerada por IA. Somente ao iniciar a narração, o aplicativo envia ao OpenRouter o texto da página aberta, dividido em trechos para páginas extensas. Cada pedido pode consumir créditos, inclusive se você interromper a reprodução depois do envio. O aplicativo não envia o arquivo inteiro, o link ou as notas para o serviço. O áudio permanece apenas em memória durante a reprodução.
 

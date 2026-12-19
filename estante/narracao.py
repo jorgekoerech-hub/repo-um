@@ -178,6 +178,23 @@ def requisitar(chave, pedido=None):
         raise ValueError("Não foi possível chegar ao OpenRouter. Confira a conexão e tente novamente.") from None
 
 
+def vozes_do_catalogo(item):
+    """Alguns modelos só enumeram as vozes nos dados de cada provedor."""
+    vozes = set()
+    for fonte in [item, *(item.get("endpoints") or [])]:
+        if not isinstance(fonte, dict):
+            continue
+        for saida in fonte.get("output_modalities") or []:
+            if not isinstance(saida, dict):
+                continue
+            parametros = saida.get("supported_parameters")
+            voz = parametros.get("voice") if isinstance(parametros, dict) else None
+            nomes = voz.get("values") if isinstance(voz, dict) else None
+            if isinstance(nomes, list):
+                vozes.update(v.strip() for v in nomes if isinstance(v, str) and v.strip())
+    return sorted(vozes)
+
+
 class Narracao:
     def __init__(self, banco):
         self.arquivo = Path(str(banco) + ".tts.json")
@@ -233,12 +250,8 @@ class Narracao:
         try:
             modelos = []
             for item in json.loads(dados)["data"]:
-                vozes = set()
-                for saida in item.get("output_modalities", []):
-                    if isinstance(saida, dict):
-                        params = saida.get("supported_parameters") or {}
-                        vozes.update((params.get("voice") or {}).get("values") or [])
-                modelos.append({"id": item["id"], "vozes": sorted(vozes)})
+                if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"].strip():
+                    modelos.append({"id": item["id"].strip(), "vozes": vozes_do_catalogo(item)})
             if modelos:
                 return sorted(modelos, key=lambda m: m["id"])
         except (ValueError, TypeError, KeyError, AttributeError):
