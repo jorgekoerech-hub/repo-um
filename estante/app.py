@@ -20,10 +20,22 @@ MIME = {
 }
 LIMITES = {
     "titulo": 300, "autor": 250, "editora": 160, "edicao": 60,
-    "cidade": 100, "isbn": 32, "notas": 5000,
+    "cidade": 100, "isbn": 32, "notas": 5000, "link": 4096,
 }
 CORES = ("azul", "telha", "areia", "verde", "ocre", "vinho", "celeste", "preto", "rosa", "oliva")
 CAMPOS = (*LIMITES, "estante", "ano", "original", "cor", "favorito")
+
+
+def link_valido(link):
+    if re.search(r"[\s\x00-\x1f\x7f\\]", link):
+        return False
+    try:
+        url = urlsplit(link)
+        return (url.scheme in ("http", "https") and bool(url.hostname)
+                and url.username is None and url.port != 0)
+    except ValueError:
+        # urlsplit e o acesso a .port podem rejeitar endereços malformados.
+        return False
 
 
 def validar(dados):
@@ -37,6 +49,8 @@ def validar(dados):
         livro[campo] = valor.strip()
     if not livro["titulo"] or not livro["autor"]:
         raise ValueError("Informe o título e a autoria.")
+    if livro["link"] and not link_valido(livro["link"]):
+        raise ValueError("Informe um link válido que comece com https:// ou http://.")
     for campo in ("ano", "original"):
         ano = dados.get(campo)
         if ano in ("", None):
@@ -69,7 +83,10 @@ def registro(row):
 def iniciar(db, exemplos):
     with closing(sqlite3.connect(db)) as con, con:
         con.execute("BEGIN IMMEDIATE")
-        if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='livros'").fetchone():
+        colunas = {row[1] for row in con.execute("PRAGMA table_info(livros)")}
+        if colunas:
+            if "link" not in colunas:
+                con.execute("ALTER TABLE livros ADD COLUMN link TEXT NOT NULL DEFAULT ''")
             return
         con.execute("""
             CREATE TABLE livros (
@@ -79,7 +96,7 @@ def iniciar(db, exemplos):
                 editora TEXT NOT NULL DEFAULT '', edicao TEXT NOT NULL DEFAULT '',
                 cidade TEXT NOT NULL DEFAULT '', isbn TEXT NOT NULL DEFAULT '',
                 notas TEXT NOT NULL DEFAULT '', favorito INTEGER NOT NULL DEFAULT 0,
-                exemplo INTEGER NOT NULL DEFAULT 0
+                exemplo INTEGER NOT NULL DEFAULT 0, link TEXT NOT NULL DEFAULT ''
             )
         """)
         if exemplos:

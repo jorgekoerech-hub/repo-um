@@ -213,6 +213,23 @@ function citation(b) {
   return [b.autor, b.titulo, ed, imprint, date].filter(Boolean).map(end).join(" ");
 }
 
+function bookLink(link) {
+  if (!link) return "";
+  let url;
+  try {
+    url = new URL(link);
+  } catch {
+    return "";
+  }
+  if (!["https:", "http:"].includes(url.protocol)) return "";
+  return `<div class="book-link">
+    <a class="secondary" href="${esc(link)}" target="_blank" rel="noopener noreferrer">
+      ${icon("externo")} Abrir livro<span class="sr-only"> em nova aba</span>
+    </a>
+    <span>${esc(url.host)}</span>
+  </div>`;
+}
+
 function showBook(id) {
   const b = bookById(id);
   const fields = [
@@ -228,6 +245,7 @@ function showBook(id) {
     <div class="book-name" style="${paint(b)}">
       <h2 id="detail-title">${esc(b.titulo)}</h2><p>${esc(b.autor)}</p>
     </div>
+    ${bookLink(b.link)}
     ${fields.length ? `<dl>${fields.map(([name,v]) => `<div><dt>${name}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
     ${b.notas ? `<div class="notes"><h3>Notas</h3><p>${esc(b.notas)}</p></div>` : ""}
     <div class="citation"><p>${esc(citation(b))}</p>
@@ -240,7 +258,7 @@ function showBook(id) {
   if (!detail.open) detail.showModal();
   $("#edit-book").onclick = () => edit(b);
   $("#delete-book").onclick = () => confirmDelete(b);
-  $("a", detail).onclick = () => {
+  $(".eyebrow", detail).onclick = () => {
     detail.close();
     search.close();
   };
@@ -416,8 +434,8 @@ function exportCSV() {
     const safe = /^[=+@-]/.test(text.trimStart()) ? "'" + text : text;
     return '"' + safe.replaceAll('"','""') + '"';
   };
-  const rows = [["Estante","Título","Autoria","Ano original","Cidade","Editora","Edição","Ano da edição","ISBN","Notas","Favorito","Referência"],
-    ...books.map(b => [categories[b.estante],b.titulo,b.autor,b.original,b.cidade,b.editora,b.edicao,b.ano,b.isbn,b.notas,b.favorito ? "Sim" : "Não",citation(b)])];
+  const rows = [["Estante","Título","Autoria","Ano original","Cidade","Editora","Edição","Ano da edição","ISBN","Notas","Favorito","Referência","Link do livro"],
+    ...books.map(b => [categories[b.estante],b.titulo,b.autor,b.original,b.cidade,b.editora,b.edicao,b.ano,b.isbn,b.notas,b.favorito ? "Sim" : "Não",citation(b),b.link])];
   const text = rows.map(row => row.map(cell).join(";")).join("\r\n");
   const blob = new Blob(["\ufeff",text], {type:"text/csv;charset=utf-8"});
   const link = document.createElement("a");

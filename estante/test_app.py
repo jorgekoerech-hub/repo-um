@@ -1,8 +1,10 @@
 """Testes de integração da API em um banco temporário e isolado."""
 import json
+import sqlite3
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from http.client import HTTPConnection
 from pathlib import Path
 
@@ -92,6 +94,46 @@ class BibliotecaTest(unittest.TestCase):
         self.db = self.db.with_name("vazio.sqlite3")
         self.start(exemplos=False)
         self.assertEqual(self.request("GET", "/api/acervo")["livros"], [])
+
+    def test_link_opcional_edicao_e_remocao(self):
+        self.request("DELETE", "/api/exemplos")
+        link = "https://drive.google.com/file/d/exemplo/view?usp=sharing&foo=1#pagina"
+        livro = self.request("POST", "/api/livros", {**self.ficha, "link": f"  {link}  "}, 201)
+        self.assertEqual(livro["link"], link)
+        path = f"/api/livros/{livro['id']}"
+        novo = "http://biblioteca.example/edi%C3%A7%C3%A3o.pdf"
+        self.request("PUT", path, {**livro, "link": novo})
+        self.stop()
+        self.start()
+        self.assertEqual(self.request("GET", "/api/acervo")["livros"][0]["link"], novo)
+        removido = self.request("PUT", path, {**livro, "link": ""})
+        self.assertEqual(removido["link"], "")
+
+    def test_link_invalido(self):
+        for link in ("javascript:alert(1)", "file:///livro.pdf", "https://", "exemplo.com",
+                     "https://exemplo.com:abc", "https://endereco com espaco", "https://[",
+                     "https://example.org/" + "a" * 4096):
+            with self.subTest(link=link[:40]):
+                self.request("POST", "/api/livros", {**self.ficha, "link": link}, 400)
+
+    def test_migracao_de_acervo_sem_link(self):
+        self.request("DELETE", "/api/exemplos")
+        livro = self.request("POST", "/api/livros", self.ficha, 201)
+        self.stop()
+        with closing(sqlite3.connect(self.db)) as con, con:
+            con.execute("ALTER TABLE livros RENAME TO anterior")
+            con.execute("""
+                CREATE TABLE livros AS SELECT id, titulo, autor, estante, original, ano,
+                cor, editora, edicao, cidade, isbn, notas, favorito, exemplo FROM anterior
+            """)
+        self.start()
+        self.assertEqual(livro["link"], "")
+        self.assertEqual(self.request("GET", "/api/acervo")["livros"], [livro])
+        livro["link"] = "https://example.org/livro"
+        self.request("PUT", f"/api/livros/{livro['id']}", livro)
+        self.stop()
+        self.start()
+        self.assertEqual(self.request("GET", "/api/acervo")["livros"], [livro])
 
 
 if __name__ == "__main__":

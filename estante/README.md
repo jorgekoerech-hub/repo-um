@@ -28,14 +28,17 @@ A aplicação foi feita para uso individual. Por padrão, aceita conexões apena
 
 - **Estantes** mostra as categorias e suas contagens. Clique em uma ilustração para entrar na estante. Clique em uma lombada para abrir a ficha.
 - **Adicionar livro** pede título, autoria e estante. A estante atual já vem selecionada. Você pode indicar a cor da lombada, a primeira publicação da obra, o ano da edição consultada, a cidade, a editora, a edição, o ISBN e as notas.
+- **Link do livro** é opcional. Cole o endereço completo do Google Drive ou de outra página HTTP ou HTTPS. Ao salvar, a ficha mostra o domínio e o botão **Abrir livro**, que abre o endereço em outra aba. As permissões de acesso do serviço continuam valendo. Para retirar o link, apague o conteúdo do campo em **Editar livro** e salve.
 - **Buscar no acervo** abre também pela tecla `/`. A busca aceita termos sem acentos. Pressione Enter para abrir o primeiro resultado ou Esc para fechar.
 - Use o **marcador** na lista ou na ficha para guardar um favorito. Um livro adicionado a partir da aba Favoritos já entra marcado.
 - **Copiar referência** monta uma referência simples a partir dos campos preenchidos. Para trabalhos acadêmicos, confira os dados da edição e a norma exigida pela instituição.
-- **Exportar acervo** no rodapé salva uma planilha CSV em UTF-8 com os dados, notas e referências.
+- **Exportar acervo** no rodapé salva uma planilha CSV em UTF-8 com os dados, notas, referências e links. Confira os endereços privados antes de compartilhar a planilha.
 
 Na primeira execução, o aplicativo oferece 93 livros de exemplo com título, autoria e ano original. Confira os dados dos exemplos antes de usá-los em citações. Para começar do zero, use `--sem-exemplos` na criação do banco ou clique em **Remover exemplos** no rodapé. O botão preserva todas as fichas cadastradas, editadas ou marcadas como favoritas. Os exemplos removidos não voltam ao reiniciar.
 
 ## Dados e cópia de segurança
+
+Na primeira inicialização após atualizar o aplicativo, ele adiciona o campo de link ao banco existente. As fichas anteriores começam com esse campo vazio.
 
 O arquivo `biblioteca.sqlite3` é criado ao lado de `app.py`. Para uma cópia completa, encerre o programa e copie esse arquivo para um lugar seguro. Para transferir a biblioteca, leve o arquivo para a pasta do aplicativo no outro computador antes de abrir o programa. Guarde uma cópia do banco anterior antes de substituí-lo. O CSV serve para consulta em planilhas.
 
