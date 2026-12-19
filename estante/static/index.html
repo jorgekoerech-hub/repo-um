@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ex Libris — Estantes</title>
+  <link rel="icon" href="/arte/marca.svg" type="image/svg+xml">
+  <link rel="preload" href="/fontes/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/arte/estantes.webp" as="image">
+  <link rel="stylesheet" href="/estante.css">
+  <script src="/estante.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8"/><path d="m16.3 16.3 5.3 5.3"/></symbol>
+  <symbol id="mais" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="estantes" viewBox="0 0 24 24"><path d="M3 4h4v16H3zm4 2h4v14H7zm5.2-.9 3.8-1 4.6 15.2-3.9 1.1zM3 16h8m4-1 4-1"/></symbol>
+  <symbol id="livros" viewBox="0 0 24 24"><path d="M2 4.5q5-1.8 10 1v15q-5-2.8-10-1zm20 0q-5-1.8-10 1v15q5-2.8 10-1z"/></symbol>
+  <symbol id="favoritos" viewBox="0 0 24 24"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 2h10a1.5 1.5 0 0 1 1.5 1.5V22L12 17l-6.5 5z"/></symbol>
+  <symbol id="fechar" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="voltar" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+  <symbol id="lista" viewBox="0 0 24 24"><path d="M3 5h1m-1 7h1m-1 7h1M9 5h12M9 12h12M9 19h12"/></symbol>
+  <symbol id="editar" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q1.3-1.3 3 0t0 3L7 20zM14 6l4 4M12 21h9"/></symbol>
+  <symbol id="seta" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="1.5"/><path d="M5 16H3V2h13v3"/></symbol>
+  <symbol id="baixar" viewBox="0 0 24 24"><path d="M12 2v12m-5-5 5 5 5-5M3 15v6h18v-6"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="remover" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+</svg>
+<header class="wrap">
+  <div class="masthead">
+    <button id="open-search" class="text-button" aria-label="Buscar no acervo" aria-keyshortcuts="/">
+      <svg class="icon"><use href="#buscar"/></svg><span>Buscar no acervo</span>
+    </button>
+    <a href="#inicio" class="brand" aria-label="Ex Libris, início"><img src="/arte/ex-libris.svg" alt="Ex Libris" width="266" height="62"></a>
+    <button class="primary" id="add-book" aria-label="Adicionar livro">
+      <svg class="icon"><use href="#mais"/></svg><span>Adicionar livro</span>
+    </button>
+  </div>
+  <nav aria-label="Biblioteca">
+    <a href="#inicio"><svg class="icon"><use href="#estantes"/></svg>Estantes</a>
+    <a href="#todos"><svg class="icon"><use href="#livros"/></svg>Todos os livros</a>
+    <a href="#favoritos"><svg class="icon"><use href="#favoritos"/></svg>Favoritos</a>
+  </nav>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <noscript>Ative o JavaScript para abrir a biblioteca.</noscript>
+</main>
+<footer class="wrap" hidden>
+  <span id="summary"></span>
+  <div>
+    <button id="clear-examples" class="text-button">Remover exemplos</button>
+    <button id="export" class="text-button"><svg class="icon"><use href="#baixar"/></svg>Exportar acervo</button>
+  </div>
+</footer>
+<dialog id="search" aria-label="Buscar no acervo">
+  <div class="search-box">
+    <svg class="icon"><use href="#buscar"/></svg>
+    <input autofocus type="search" id="query" placeholder="Título, autor, editora ou ISBN" aria-label="Buscar no acervo" autocomplete="off">
+    <button class="icon-button close" aria-label="Fechar"><svg class="icon"><use href="#fechar"/></svg></button>
+  </div>
+  <div id="search-count" class="eyebrow" role="status"></div>
+  <div id="results"></div>
+</dialog>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+<dialog id="editor" aria-labelledby="form-title">
+  <form id="book-form">
+    <div class="modal-head">
+      <h2 id="form-title">Adicionar livro</h2>
+      <button type="button" class="icon-button close" aria-label="Fechar"><svg class="icon"><use href="#fechar"/></svg></button>
+    </div>
+    <div class="fields">
+      <label class="full">Título *<input name="titulo" required maxlength="300" autofocus></label>
+      <label class="full">Autoria *<input name="autor" required maxlength="250" placeholder="Nome do autor ou dos autores"></label>
+      <label class="wide">Estante *<select name="estante" required></select></label>
+      <label class="short">Ano original<input name="original" type="number" min="1" max="9999" inputmode="numeric"></label>
+      <label class="wide">Editora<input name="editora" maxlength="160"></label>
+      <label class="short">Ano da edição<input name="ano" type="number" min="1" max="9999" inputmode="numeric"></label>
+      <label class="short">Cidade<input name="cidade" maxlength="100"></label>
+      <label class="short">Edição<input name="edicao" placeholder="Ex. 2ª" maxlength="60"></label>
+      <label class="short">ISBN<input name="isbn" maxlength="32"></label>
+      <label class="full">Notas<textarea name="notas" rows="2" maxlength="5000" placeholder="Citações, páginas ou impressões de leitura"></textarea></label>
+      <fieldset class="full"><legend>Cor da lombada</legend><div id="colors"></div></fieldset>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="secondary close">Cancelar</button>
+      <button class="primary" type="submit">Salvar livro</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <p role="alert" class="error" hidden></p>
+  <div class="actions">
+    <button type="button" class="secondary close" autofocus>Cancelar</button>
+    <button class="primary danger" id="confirm-action"></button>
+  </div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>
