@@ -1,0 +1,2 @@
+# Leitura de PDF. O pip seleciona a série 6 no Python 3.9.
+pypdf>=6.21.4,<8

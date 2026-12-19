@@ -1,15 +1,16 @@
-"""Ex Libris — biblioteca pessoal em Python 3 e SQLite, sem dependências."""
+"""Ex Libris — biblioteca pessoal em Python 3 e SQLite."""
 import argparse
 import json
 import re
 import sqlite3
-from contextlib import closing
+from contextlib import closing, suppress
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from acervo import ESTANTES, EXEMPLOS
+from consulta import link_valido, verificar_link
 
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / "static"
@@ -24,18 +25,6 @@ LIMITES = {
 }
 CORES = ("azul", "telha", "areia", "verde", "ocre", "vinho", "celeste", "preto", "rosa", "oliva")
 CAMPOS = (*LIMITES, "estante", "ano", "original", "cor", "favorito")
-
-
-def link_valido(link):
-    if re.search(r"[\s\x00-\x1f\x7f\\]", link):
-        return False
-    try:
-        url = urlsplit(link)
-        return (url.scheme in ("http", "https") and bool(url.hostname)
-                and url.username is None and url.port != 0)
-    except ValueError:
-        # urlsplit e o acesso a .port podem rejeitar endereços malformados.
-        return False
 
 
 def validar(dados):
@@ -121,9 +110,11 @@ class Biblioteca(BaseHTTPRequestHandler):
                          "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          "object-src 'none'; base-uri 'none'; form-action 'self'")
         self.send_header("Cache-Control", "no-store" if tipo.startswith("application/json") else "no-cache")
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+        # O navegador pode cancelar a consulta ao trocar de link ou fechar a ficha.
+        with suppress(BrokenPipeError, ConnectionResetError):
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
 
     def json(self, obj, status=200):
         self.responder(json.dumps(obj).encode(), "application/json; charset=utf-8", status)
@@ -143,7 +134,7 @@ class Biblioteca(BaseHTTPRequestHandler):
         if not 0 < tamanho <= 65536:
             raise ValueError("Tamanho de ficha inválido.")
         try:
-            return validar(json.loads(self.rfile.read(tamanho)))
+            return json.loads(self.rfile.read(tamanho))
         except (json.JSONDecodeError, UnicodeError, RecursionError) as exc:
             raise ValueError("Não foi possível ler a ficha.") from exc
 
@@ -156,13 +147,23 @@ class Biblioteca(BaseHTTPRequestHandler):
         # Escritas exigem um cabeçalho do cliente da aplicação. Não habilitamos CORS.
         if self.headers.get("X-Ex-Libris") != "1" or self.headers.get("Sec-Fetch-Site") == "cross-site":
             return {"erro": "Ação não permitida."}, 403
+        if self.command == "POST" and path == "/api/verificar-link":
+            dados = self.receber()
+            link = dados.get("link") if isinstance(dados, dict) else None
+            resultado = verificar_link(link)
+            limites = {**LIMITES, "ano": 4}
+            resultado["campos"] = {
+                k: v for k, v in resultado["campos"].items()
+                if k in limites and len(v) <= limites[k]
+            }
+            return resultado, 200
         if self.command == "DELETE" and path == "/api/exemplos":
             n = con.execute("DELETE FROM livros WHERE exemplo=1").rowcount
             return {"removidos": n}, 200
 
         match = re.fullmatch(r"/api/livros/([1-9][0-9]{0,17})", path)
         if self.command == "POST" and path == "/api/livros":
-            dados = self.receber()
+            dados = validar(self.receber())
             campos = ", ".join(CAMPOS)
             valores = ", ".join(":" + k for k in CAMPOS)
             novo = con.execute(f"INSERT INTO livros ({campos}) VALUES ({valores})", dados)
@@ -174,7 +175,7 @@ class Biblioteca(BaseHTTPRequestHandler):
                 if con.execute("DELETE FROM livros WHERE id = ?", (chave,)).rowcount:
                     return {"id": chave}, 200
             else:
-                dados = self.receber()
+                dados = validar(self.receber())
                 atribuicoes = ", ".join(f"{k}=:{k}" for k in CAMPOS)
                 con.execute(f"UPDATE livros SET {atribuicoes}, exemplo=0 WHERE id=:id",
                             {**dados, "id": chave})

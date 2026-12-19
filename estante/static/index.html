@@ -70,6 +70,14 @@
       <h2 id="form-title">Adicionar livro</h2>
       <button type="button" class="icon-button close" aria-label="Fechar"><svg class="icon"><use href="#fechar"/></svg></button>
     </div>
+    <div class="link-check">
+      <label for="link">Link do livro</label>
+      <div>
+        <input type="url" name="link" id="link" maxlength="4096" placeholder="https://drive.google.com/…" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="link-status">
+        <button type="button" id="verify" class="secondary"><svg class="icon"><use href="#buscar"/></svg>Verificar link</button>
+      </div>
+      <p id="link-status" role="status">Leia os dados de um PDF ou EPUB acessível sem login.</p>
+    </div>
     <div class="fields">
       <label class="full">Título *<input name="titulo" required maxlength="300" autofocus></label>
       <label class="full">Autoria *<input name="autor" required maxlength="250" placeholder="Nome do autor ou dos autores"></label>
@@ -80,7 +88,6 @@
       <label class="short">Cidade<input name="cidade" maxlength="100"></label>
       <label class="short">Edição<input name="edicao" placeholder="Ex. 2ª" maxlength="60"></label>
       <label class="short">ISBN<input name="isbn" maxlength="32"></label>
-      <label class="full">Link do livro<input type="url" name="link" maxlength="4096" placeholder="https://drive.google.com/…" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
       <label class="full">Notas<textarea name="notas" rows="2" maxlength="5000" placeholder="Citações, páginas ou impressões de leitura"></textarea></label>
       <fieldset class="full"><legend>Cor da lombada</legend><div id="colors"></div></fieldset>
     </div>
@@ -90,6 +97,18 @@
       <button class="primary" type="submit">Salvar livro</button>
     </div>
   </form>
+</dialog>
+<dialog id="metadata" aria-labelledby="metadata-title" aria-describedby="metadata-help">
+  <div class="modal-head">
+    <h2 id="metadata-title">Dados do arquivo</h2>
+    <button type="button" class="icon-button close" aria-label="Fechar"><svg class="icon"><use href="#fechar"/></svg></button>
+  </div>
+  <p id="metadata-help">Escolha o que trazer para a ficha. Confira os dados antes de salvar o livro.</p>
+  <div id="suggestions"></div>
+  <div class="actions">
+    <button type="button" class="secondary close">Cancelar</button>
+    <button type="button" id="apply-data" class="primary">Usar selecionados</button>
+  </div>
 </dialog>
 <dialog id="confirm" aria-labelledby="confirm-title">
   <h2 id="confirm-title"></h2>

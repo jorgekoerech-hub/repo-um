@@ -32,9 +32,9 @@ function count(n) {
   return n === 1 ? "1 livro" : `${n} livros`;
 }
 
-async function api(path, method = "GET", data) {
+async function api(path, method = "GET", data, signal) {
   const response = await fetch("/api/" + path, {
-    method, headers: {"X-Ex-Libris":"1", "Content-Type":"application/json"},
+    method, signal, headers: {"X-Ex-Libris":"1", "Content-Type":"application/json"},
     body: data ? JSON.stringify(data) : undefined
   });
   const result = await response.json();
@@ -284,9 +284,93 @@ function showBook(id) {
   };
 }
 
+const review = $("#metadata");
+const verify = $("#verify");
+const linkStatus = $("#link-status");
+const linkHint = linkStatus.textContent;
+const fieldNames = {
+  titulo:"Título", autor:"Autoria", editora:"Editora", ano:"Ano da edição",
+  cidade:"Cidade", edicao:"Edição", isbn:"ISBN"
+};
+let request = null;
+
+function linkMessage(text, state = "") {
+  linkStatus.textContent = text;
+  linkStatus.dataset.state = state;
+}
+
+function resetVerification() {
+  request?.abort();
+  request = null;
+  verify.innerHTML = icon("buscar") + "Verificar link";
+  linkMessage(linkHint);
+}
+
+function reviewFields({formato, campos}) {
+  const fields = Object.keys(fieldNames).filter(k => campos[k]);
+  if (!fields.length) {
+    linkMessage(`${formato} aberto. Não encontrei dados bibliográficos para preencher a ficha.`);
+    return;
+  }
+  const changes = fields.filter(k => campos[k] !== form.elements[k].value.trim());
+  if (!changes.length) {
+    linkMessage(`Os dados encontrados no ${formato} já constam na ficha.`, "success");
+    return;
+  }
+  linkMessage(`${formato} verificado. A ficha ainda não foi alterada.`);
+  $("#metadata-title").textContent = "Dados do " + formato;
+  const list = $("#suggestions");
+  list.innerHTML = changes.map(k => {
+    const current = form.elements[k].value.trim();
+    return `<label>
+      <input type="checkbox" value="${k}" ${current ? "" : "checked"}>
+      <span><small>${fieldNames[k]}</small><strong>${esc(campos[k])}</strong>
+      ${current ? `<small>Valor atual: ${esc(current)}</small>` : ""}</span>
+    </label>`;
+  }).join("");
+  const apply = $("#apply-data");
+  list.onchange = () => { apply.disabled = !$("input:checked", list); };
+  list.onchange();
+  apply.onclick = () => {
+    for (const item of list.querySelectorAll("input:checked")) {
+      form.elements[item.value].value = campos[item.value];
+    }
+    review.close();
+    linkMessage(`Dados do ${formato} aplicados. Confira a ficha e salve o livro.`, "success");
+  };
+  review.showModal();
+}
+
+async function verifyLink() {
+  if (request) return resetVerification();
+  const input = form.elements.link;
+  const link = input.value.trim();
+  if (!link || !input.validity.valid || !/^https?:\/\//i.test(link)) {
+    linkMessage("Cole um endereço completo que comece com https:// ou http://.", "error");
+    input.focus();
+    return;
+  }
+  const controller = new AbortController();
+  request = controller;
+  verify.innerHTML = icon("fechar") + "Cancelar leitura";
+  linkMessage("Abrindo o arquivo e procurando os dados do livro…");
+  try {
+    const result = await api("verificar-link", "POST", {link}, controller.signal);
+    if (request === controller && editor.open) reviewFields(result);
+  } catch (error) {
+    if (!controller.signal.aborted) linkMessage(errorMessage(error), "error");
+  } finally {
+    if (request === controller) {
+      request = null;
+      verify.innerHTML = icon("buscar") + "Verificar link";
+    }
+  }
+}
+
 let editing = null;
 function edit(book = null) {
   editing = book;
+  resetVerification();
   form.reset();
   $("#form-title").textContent = book ? "Editar livro" : "Adicionar livro";
   $('button[type="submit"]', form).textContent = book ? "Salvar alterações" : "Salvar livro";
@@ -353,6 +437,7 @@ function updateBook(saved) {
 
 async function save(e) {
   e.preventDefault();
+  if (request) resetVerification();
   const current = editing;
   const data = Object.fromEntries(new FormData(form));
   data.favorito = current ? current.favorito : route === "favoritos";
@@ -460,6 +545,15 @@ function bindActions() {
   };
   $("#clear-examples").onclick = () => confirmDelete();
   $("#export").onclick = exportCSV;
+  verify.onclick = verifyLink;
+  form.elements.link.oninput = resetVerification;
+  form.elements.link.onkeydown = e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      verifyLink();
+    }
+  };
+  editor.onclose = resetVerification;
   form.onsubmit = save;
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !$("dialog[open]") && !e.ctrlKey && !e.metaKey && !e.altKey) {

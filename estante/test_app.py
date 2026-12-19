@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from contextlib import closing
 from http.client import HTTPConnection
 from pathlib import Path
@@ -115,6 +116,24 @@ class BibliotecaTest(unittest.TestCase):
                      "https://example.org/" + "a" * 4096):
             with self.subTest(link=link[:40]):
                 self.request("POST", "/api/livros", {**self.ficha, "link": link}, 400)
+
+    def test_verificacao_sem_salvar(self):
+        antes = self.request("GET", "/api/acervo")
+        link = "https://example.org/livro.pdf"
+        dados = {"formato": "PDF", "campos": {"titulo": "Ensaio", "autor": "Lia"}}
+        with patch("app.verificar_link", return_value=dados) as verificar:
+            self.assertEqual(self.request("POST", "/api/verificar-link", {"link": link}), dados)
+            verificar.assert_called_once_with(link)
+        self.assertEqual(self.request("GET", "/api/acervo"), antes)
+
+    def test_verificacao_em_processo_separado(self):
+        path = "/api/verificar-link"
+        self.request("POST", path, {}, 400)
+        self.request("POST", path, {"link": "file:///a.pdf"}, 400)
+        erro = self.request("POST", path, {"link": "http://127.0.0.1/livro.pdf"}, 400)
+        self.assertIn("públicos", erro["erro"])
+        self.request("POST", path, {"link": "https://example.org/a.pdf"}, 403,
+                     **{"Sec-Fetch-Site": "cross-site"})
 
     def test_migracao_de_acervo_sem_link(self):
         self.request("DELETE", "/api/exemplos")

@@ -174,18 +174,38 @@ dialog[open]{animation:open .18s ease-out}
 }
 .eyebrow:hover:is(a){text-decoration:underline}
 .actions{justify-content:flex-end;gap:12px;margin-top:24px}
-#editor{width:min(94vw,610px)}
-.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px}
-.fields label,.fields legend{font:580 15px/1.25 var(--sans)}
+#editor{width:min(94vw,610px);padding-block:21px}
+#editor .modal-head{margin-bottom:10px}
+#editor .actions{margin-top:18px}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px}
+.fields label,.fields legend,.link-check label{font:580 15px/1.25 var(--sans)}
 .fields .full{grid-column:1/-1;min-width:0}
 .fields .wide{grid-column:span 4}
 .fields .short{grid-column:span 2}
-.fields input:not([type=radio]),.fields select,.fields textarea{
+.fields input:not([type=radio]),.fields select,.fields textarea,.link-check input{
   margin-top:5px;display:block;background:#fffefa;border:1px solid #c2bbaf;border-radius:3px;
   color:var(--ink);padding:9px 10px;width:100%;font:400 16px/1.25 var(--sans);min-height:41px
 }
 .fields textarea{resize:vertical}
-.fields :is(input,textarea,select):focus{outline:1px solid var(--ink);outline-offset:0}
+.fields :is(input,textarea,select):focus,.link-check input:focus{outline:1px solid var(--ink);outline-offset:0}
+.link-check{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:11px}
+.link-check>div{display:flex;align-items:center;gap:9px;margin-top:5px}
+.link-check input{min-width:0;flex:1;margin:0}
+#verify{padding:9px 12px;min-height:41px;gap:6px;white-space:nowrap}
+#verify .icon{width:17px;height:17px}
+#link-status,#metadata-help{color:var(--muted);font-size:15px;line-height:1.3}
+#link-status{margin-top:6px;font-size:14px}
+#link-status[data-state=error]{color:var(--red)}
+#link-status[data-state=success]{color:#215b47}
+#metadata .modal-head{margin-bottom:8px}
+#suggestions{margin-top:18px;border-top:1px solid var(--line)}
+#suggestions label{display:flex;align-items:flex-start;gap:13px;padding:12px 3px;border-bottom:1px solid var(--line);cursor:pointer}
+#suggestions input{accent-color:var(--ink);margin:3px 0 0;flex:none;width:18px;height:18px;cursor:pointer}
+#suggestions span{display:block;min-width:0}
+#suggestions strong{display:block;font:480 21px/1.19 var(--serif);margin-top:4px}
+#suggestions small{display:block;color:var(--muted);font-size:14px}
+#suggestions label:hover strong{color:var(--red)}
+#apply-data:disabled{cursor:default}
 #colors{display:flex;margin-top:11px;gap:14px;flex-wrap:wrap;padding:2px}
 #colors label{position:relative;cursor:pointer}
 #colors input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
@@ -305,6 +325,9 @@ dt,.notes h3{color:var(--muted);font-size:12px}
   .search-box input{font-size:18px}
 }
 @media(max-width:510px){
+  #verify{padding-inline:9px;font-size:14px}
+  #verify .icon{display:none}
+  .link-check>div{gap:6px}
   nav{justify-content:space-around;gap:0}
   nav a{font-size:14.5px;gap:5px}
   .category h2{font-size:clamp(16px,4.46vw,21px)}
